@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rainsus</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css">
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js"></script>
+<style>
+  :root { --bg:#fff; --text:#191919; --muted:#666; --grid:#e6e6e6; --model:rgba(110,110,110,.35);
+          --median:#257de0; --band:rgba(37,125,224,.16); --ims:#f47230; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#191919; --text:#efefef; --muted:#9c9c9c; --grid:#333; --model:rgba(170,170,170,.3);
+            --median:#338ced; --band:rgba(51,140,237,.22); --ims:#e76624; }
+  }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:12px 16px 40px; }
+  header { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0 8px 0 0; }
+  select, button { font:inherit; padding:6px 8px; color:var(--text); background:var(--bg); border:1px solid var(--grid); border-radius:6px; }
+  select { flex:1; min-width:0; }
+  .key { color:var(--muted); font-size:13px; margin:10px 0 4px; display:flex; gap:14px; flex-wrap:wrap; }
+  .key i { display:inline-block; width:18px; height:0; border-top:2px solid; vertical-align:middle; margin-right:4px; }
+  h2 { font-size:15px; margin:18px 0 0; }
+  .readout { color:var(--muted); font-size:13px; min-height:1.4em; font-variant-numeric:tabular-nums; }
+  table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; margin-top:8px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
+  th { color:var(--muted); font-weight:500; }
+  .ims { color:var(--ims); font-weight:600; }
+  #text { white-space:pre-line; direction:rtl; text-align:right; margin-top:14px; }
+  #status, footer { color:var(--muted); font-size:13px; }
+  .u-legend { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Rainsus</h1>
+    <select id="loc" dir="auto" aria-label="IMS forecast point"></select>
+    <button id="geo" title="Nearest IMS point">📍</button>
+  </header>
+  <div class="key">
+    <span><i style="border-color:var(--ims);border-top-width:3px"></i>IMS</span>
+    <span><i style="border-color:var(--median)"></i>model median</span>
+    <span><i style="border-top:8px solid var(--band)"></i>middle half of models</span>
+    <span><i style="border-color:var(--model);border-top-width:1px"></i>each model</span>
+  </div>
+  <div id="status">Loading…</div>
+  <table id="days"></table>
+  <div id="charts"></div>
+  <div id="text"></div>
+  <footer>
+    <p>Models (Open-Meteo): ECMWF IFS 9 km and 0.25°, ECMWF AIFS (AI), DWD ICON and ICON-EU, NOAA GFS and AIGFS (AI),
+      Météo-France ARPEGE World and Europe, UK Met Office 10 km, Canada GEM, JMA GSM, CMA GRAPES.
+      IMS: the Israel Meteorological Service's own forecast for the chosen point.
+      "Models with rain" = share of models with ≥ 0.2 mm in that hour.</p>
+  </footer>
+</main>
+<script>
+const MODELS = ['ecmwf_ifs','ecmwf_ifs025','ecmwf_aifs025_single','icon_global','icon_eu','gfs_global','ncep_aigfs025',
+  'meteofrance_arpege_world','meteofrance_arpege_europe','ukmo_global_deterministic_10km','gem_global','jma_gsm','cma_grapes_global'];
+const TZ = 'Asia/Jerusalem';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const num = v => (v == null || v === '' || +v <= -999) ? null : +v;
+const local = t => new Date(t * 1000).toLocaleString('sv-SE', { timeZone: TZ }); // "2026-11-30 14:00:00"
+const fmt = (v, d = 0) => v == null ? '–' : v.toFixed(d);
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+function quantile(sorted, q) {
+  if (!sorted.length) return null;
+  const i = (sorted.length - 1) * q, lo = Math.floor(i);
+  return sorted[lo] + (sorted[Math.ceil(i)] - sorted[lo]) * (i - lo);
+}
+// per hour: sorted non-null model values
+const columns = (rows, n) => Array.from({ length: n }, (_, i) => rows.map(r => r[i]).filter(v => v != null).sort((a, b) => a - b));
+
+let locations = [], charts = [];
+
+async function init() {
+  const r = await fetch('/ims/locations');
+  locations = Object.values((await r.json()).data)
+    .map(l => ({ lid: l.lid, name: l.name, lat: +l.lat, lon: +l.lon }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'he'));
+  $('loc').innerHTML = locations.map(l => `<option value="${l.lid}">${l.name}</option>`).join('');
+  $('loc').value = store.get('lid') || '2';
+  $('loc').onchange = () => { store.set('lid', $('loc').value); load(); };
+  $('geo').onclick = () => navigator.geolocation.getCurrentPosition(p => {
+    const { latitude: la, longitude: lo } = p.coords, k = Math.cos(la * Math.PI / 180);
+    const best = locations.reduce((b, l) => {
+      const d = (l.lat - la) ** 2 + ((l.lon - lo) * k) ** 2;
+      return d < b.d ? { l, d } : b;
+    }, { d: Infinity }).l;
+    $('loc').value = best.lid; $('loc').onchange();
+  }, e => $('status').textContent = 'Location: ' + e.message);
+  load();
+}
+
+async function load() {
+  const loc = locations.find(l => l.lid === $('loc').value);
+  $('status').textContent = 'Loading…';
+  const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
+    `&hourly=temperature_2m,precipitation,wind_speed_10m&models=${MODELS}&forecast_hours=72&timeformat=unixtime`;
+  const [om, ims] = await Promise.all([
+    fetch(omUrl).then(r => r.json()),
+    fetch('/ims/' + loc.lid).then(r => r.ok ? r.json() : null).catch(() => null),
+  ]);
+  if (!om.hourly) { $('status').textContent = 'Open-Meteo error: ' + (om.reason || 'no data'); return; }
+  const x = om.hourly.time, n = x.length;
+  const keys = x.map(local);
+  const imsAt = f => keys.map(k => num(ims?.data?.[k.slice(0, 10)]?.hourly?.[k.slice(11, 16)]?.[f]));
+  const mod = v => MODELS.map(m => (om.hourly[`${v}_${m}`] || []).slice(0, n));
+
+  const T = mod('temperature_2m'), P = mod('precipitation'), W = mod('wind_speed_10m');
+  const imsT = imsAt('precise_temperature'), imsP = imsAt('rain'), imsW = imsAt('wind_speed'), imsC = imsAt('rain_chance');
+  const share = columns(P, n).map(c => c.length ? 100 * c.filter(v => v >= 0.2).length / c.length : null);
+
+  charts.forEach(c => c.destroy()); charts = [];
+  $('charts').innerHTML = '';
+  ensemble('Temperature', '°C', x, T, imsT, 1);
+  ensemble('Rain', 'mm/h', x, P, imsP, 1, 0);
+  simple('Chance of rain', '%', x, [['Models with rain', share, css('--median'), 2], ['IMS rain chance', imsC, css('--ims'), 3]]);
+  ensemble('Wind', 'km/h', x, W, imsW, 0, 0);
+
+  dayTable(keys, T, P, imsT, imsP);
+  const today = ims?.data?.[keys[0].slice(0, 10)]?.country;
+  $('text').textContent = today ? `תחזית השירות המטאורולוגי (${today.created.slice(5, 16)}):\n${today.description}` : '';
+  $('status').textContent = ims ? '' : 'IMS forecast not available right now; showing models only.';
+}
+
+// one row per local day in the 72 h window
+function dayTable(keys, T, P, imsT, imsP) {
+  const days = [...new Set(keys.map(k => k.slice(0, 10)))];
+  const sum = a => a.reduce((s, v) => s + (v || 0), 0);
+  const rows = days.map(d => {
+    const idx = keys.map((k, i) => k.startsWith(d) ? i : -1).filter(i => i >= 0);
+    const tot = P.map(r => idx.some(i => r[i] != null) ? sum(idx.map(i => r[i])) : null).filter(v => v != null).sort((a, b) => a - b);
+    const hi = T.map(r => Math.max(...idx.map(i => r[i] ?? -99))).filter(v => v > -99).sort((a, b) => a - b);
+    const iP = idx.some(i => imsP[i] != null) ? sum(idx.map(i => imsP[i])) : null;
+    const iT = idx.map(i => imsT[i]).filter(v => v != null);
+    const name = new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
+    return `<tr><td>${name}${idx.length < 24 ? ` <small>(${idx.length}h)</small>` : ''}</td>
+      <td>${tot.filter(v => v >= 1).length}/${tot.length} · ${fmt(quantile(tot, .5), 1)} mm</td><td class="ims">${fmt(iP, 1)}</td>
+      <td>${fmt(quantile(hi, .5))}° <small>(${fmt(hi[0])}–${fmt(hi[hi.length - 1])})</small></td><td class="ims">${iT.length ? fmt(Math.max(...iT)) + '°' : '–'}</td></tr>`;
+  });
+  $('days').innerHTML = `<tr><th></th><th>Rain: models ≥1 mm · median</th><th>IMS</th><th>High: median (range)</th><th>IMS</th></tr>` + rows.join('');
+}
+
+function panel(title) {
+  const box = document.createElement('div');
+  box.innerHTML = `<h2>${title}</h2><div class="readout"></div><div class="plot"></div>`;
+  $('charts').append(box);
+  return box;
+}
+
+function plot(box, unit, data, series, extra = {}, yMin) {
+  const ro = box.querySelector('.readout');
+  const axis = { stroke: css('--muted'), grid: { stroke: css('--grid'), width: 1 }, ticks: { show: false } };
+  const u = new uPlot({
+    width: box.clientWidth, height: 170, series: [{}, ...series], ...extra,
+    tzDate: ts => uPlot.tzDate(new Date(ts * 1e3), TZ),
+    cursor: { sync: { key: 'rainsus' }, points: { show: false } },
+    scales: { y: { range: (u, lo, hi) => yMin === 0 ? [0, unit === '%' ? 100 : Math.max(Math.ceil(hi * 1.1), 2)] : [Math.floor(lo - 1), Math.ceil(hi + 1)] } },
+    axes: [{ ...axis, values: [[86400, '{DD}/{MM}', null, null, null, null, null, null, 0], [3600, '{HH}', '{DD}/{MM}', null, null, null, null, null, 0]] },
+           { ...axis, label: unit, size: 44 }],
+    hooks: { setCursor: [u => { ro.textContent = box.readout(u.cursor.idx ?? 0); }] },
+  }, data, box.querySelector('.plot'));
+  charts.push(u);
+}
+
+function ensemble(title, unit, x, rows, ims, dec, yMin) {
+  const box = panel(title);
+  const cols = columns(rows, x.length);
+  const q = p => cols.map(c => quantile(c, p));
+  const med = q(.5), lo = q(.25), hi = q(.75);
+  const n = rows.length;
+  box.readout = i => `${new Date(x[i] * 1e3).toLocaleString('en-GB', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ` +
+    `IMS ${fmt(ims[i], dec)} · median ${fmt(med[i], dec)} · models ${fmt(cols[i][0], dec)}–${fmt(cols[i][cols[i].length - 1], dec)} ${unit}`;
+  plot(box, unit, [x, ...rows, lo, hi, med, ims], [
+    ...rows.map(() => ({ stroke: css('--model'), width: 1 })),
+    { stroke: 'transparent' }, { stroke: 'transparent' },
+    { stroke: css('--median'), width: 2 },
+    { stroke: css('--ims'), width: 3 },
+  ], { bands: [{ series: [n + 2, n + 1], fill: css('--band') }] }, yMin);
+}
+
+function simple(title, unit, x, lines) {
+  const box = panel(title);
+  box.readout = i => lines.map(([name, v]) => `${name} ${fmt(v[i])}${unit}`).join(' · ');
+  plot(box, unit, [x, ...lines.map(l => l[1])], lines.map(([, , stroke, width]) => ({ stroke, width })), {}, 0);
+}
+
+addEventListener('resize', () => charts.forEach(u => u.setSize({ width: u.root.parentElement.clientWidth, height: 170 })));
+init().catch(e => $('status').textContent = 'Error: ' + e.message);
+</script>
+</body>
+</html>
