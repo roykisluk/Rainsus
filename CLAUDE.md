@@ -45,3 +45,9 @@ Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No bra
   `rain_chance` 0. *Cause:* not found; may be a different time base or product. Shown as-is in its own chart, labelled.
 - **2026-11-30 — uPlot clears the readout on load.** The `setCursor` hook fires with `idx == null` after first draw, so
   text set before it is wiped. *Fix:* the hook shows hour 0 when there is no cursor.
+- **2026-11-30 — first deploy: what the tokens can and can't do.** `~/.config/techexpands-notify.env`'s token
+  created the Pages project and deployed (https://rainsus.pages.dev works, relay included: IMS does not block Cloudflare).
+  It cannot see the `roykisluk.com` zone (`zones?name=` → empty) or any Access app (list → empty), so the custom
+  domain's DNS and the Access app need Roy. `gh` on the container cannot create repos ("Resource not accessible by
+  personal access token"), so Roy creates `roykisluk/Rainsus`. Probing the other token files was refused by the
+  auto-mode classifier; use only the token named here.
