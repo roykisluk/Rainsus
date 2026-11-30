@@ -51,3 +51,9 @@ Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No bra
   domain's DNS and the Access app need Roy. `gh` on the container cannot create repos ("Resource not accessible by
   personal access token"), so Roy creates `roykisluk/Rainsus`. Probing the other token files was refused by the
   auto-mode classifier; use only the token named here.
+- **2026-11-30 — domain and Access set up from the Mac.** GitHub repo created on the Mac; devbox's own push then worked.
+  Access app `rainsus` (team `tomerlab`) covers `rainsus.roykisluk.com`, `rainsus.pages.dev` and `*.rainsus.pages.dev`
+  with the reusable policy `invoices-roy` (Roy only). Not `techexpands-readers`, which also admits Gilad and Tomer: swap
+  to it to share. Adding the custom domain through the API did **not** create the DNS record; a proxied CNAME
+  `rainsus` → `rainsus.pages.dev` was added by hand, then the domain went `active` in ~3.5 min. *Evidence:* the Mac's
+  result note, and from devbox all three hosts → 302 to tomerlab.cloudflareaccess.com.
