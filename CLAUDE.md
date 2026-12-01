@@ -60,7 +60,8 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
   text set before it is wiped. *Fix:* the hook shows hour 0 when there is no cursor.
 - **2026-11-30 — first deploy: what the deploy token can and can't do.** The Pages-Edit token created the Pages project
   and deployed (relay included: IMS does not block Cloudflare). It cannot see the DNS zone or Access apps, so the custom
-  domain's DNS needs Roy. `gh` on the container cannot create repos, so Roy creates them on the Mac.
+  domain's DNS needs Roy. `gh` on the container cannot create repos or change
+  their visibility (403 "Resource not accessible by personal access token", 2026-12-01), so Roy does both on the Mac.
 - **2026-11-30 — custom domain.** Adding the custom domain through the API did **not** create the DNS record; a proxied
   CNAME `rainsus` → `rainsus.pages.dev` was added by hand, then the domain went `active` in ~3.5 min.
 - **2026-11-30 — uPlot `setScale` is applied a moment later, not at once.** *Symptom:* a test that clicked a day card and
