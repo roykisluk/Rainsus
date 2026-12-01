@@ -35,16 +35,18 @@ or IMS ≥ 0.5 mm.
 
 ## Deploy
 ```sh
-source ~/.config/techexpands-notify.env   # CLOUDFLARE_API_TOKEN (Pages Edit), account id, NODE_EXTRA_CA_CERTS for TAU's proxy
+source <cloudflare env file>   # CLOUDFLARE_API_TOKEN (Pages Edit), account id, NODE_EXTRA_CA_CERTS; path in ~/CONTAINER_NOTES.md
 export NODE_EXTRA_CA_CERTS
 npx -y wrangler@4.169.1 pages deploy public --project-name rainsus --branch main --commit-dirty=true
 ```
 Run from the repo root (wrangler picks up `functions/` from the cwd). Local test: `npx wrangler pages dev public --port 8788`.
 The project was created through the API (`POST /accounts/<id>/pages/projects`), not `wrangler pages project create`,
-which scaffolds files into the cwd (TechExpands lesson 2026-11-13).
+which scaffolds files into the cwd.
 
 ## Git
-Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No branches or PRs.
+**Public** repo `roykisluk/Rainsus` (since 2026-12-01), commit to `main`, push with `git sync`. No branches or PRs.
+Nothing personal goes in: no names of other people, token or env-file paths, account/team/policy names. Those live in
+`~/CONTAINER_NOTES.md` (private).
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row
@@ -56,18 +58,11 @@ Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No bra
   `rain_chance` 0. *Cause:* not found; may be a different time base or product. Shown as-is in its own chart, labelled.
 - **2026-11-30 — uPlot clears the readout on load.** The `setCursor` hook fires with `idx == null` after first draw, so
   text set before it is wiped. *Fix:* the hook shows hour 0 when there is no cursor.
-- **2026-11-30 — first deploy: what the tokens can and can't do.** `~/.config/techexpands-notify.env`'s token
-  created the Pages project and deployed (https://rainsus.pages.dev works, relay included: IMS does not block Cloudflare).
-  It cannot see the `roykisluk.com` zone (`zones?name=` → empty) or any Access app (list → empty), so the custom
-  domain's DNS and the Access app need Roy. `gh` on the container cannot create repos ("Resource not accessible by
-  personal access token"), so Roy creates `roykisluk/Rainsus`. Probing the other token files was refused by the
-  auto-mode classifier; use only the token named here.
-- **2026-11-30 — domain and Access set up from the Mac.** GitHub repo created on the Mac; devbox's own push then worked.
-  Access app `rainsus` (team `tomerlab`) covers `rainsus.roykisluk.com`, `rainsus.pages.dev` and `*.rainsus.pages.dev`
-  with the reusable policy `invoices-roy` (Roy only). Not `techexpands-readers`, which also admits Gilad and Tomer: swap
-  to it to share. Adding the custom domain through the API did **not** create the DNS record; a proxied CNAME
-  `rainsus` → `rainsus.pages.dev` was added by hand, then the domain went `active` in ~3.5 min. *Evidence:* the Mac's
-  result note, and from devbox all three hosts → 302 to tomerlab.cloudflareaccess.com.
+- **2026-11-30 — first deploy: what the deploy token can and can't do.** The Pages-Edit token created the Pages project
+  and deployed (relay included: IMS does not block Cloudflare). It cannot see the DNS zone or Access apps, so the custom
+  domain's DNS needs Roy. `gh` on the container cannot create repos, so Roy creates them on the Mac.
+- **2026-11-30 — custom domain.** Adding the custom domain through the API did **not** create the DNS record; a proxied
+  CNAME `rainsus` → `rainsus.pages.dev` was added by hand, then the domain went `active` in ~3.5 min.
 - **2026-11-30 — uPlot `setScale` is applied a moment later, not at once.** *Symptom:* a test that clicked a day card and
   read `u.scales.x` straight after saw the 72 h range, so zoom looked broken. *Cause:* uPlot commits scale changes
   asynchronously. *Fix:* none needed in the app; tests wait ~300 ms before reading. Zoom also resets each value line
@@ -81,6 +76,7 @@ Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No bra
   derived works if the page says **prominently** that the source is IMS, that IMS bears no responsibility and is not a
   party to it; no commercial or scraping clause. Open-Meteo free API = non-commercial, data CC BY 4.0 (credit + say what
   was changed). Both credits now sit under the plot key. Keep the site non-commercial.
-- **2026-12-01 — site made public (Roy).** Access app `rainsus` deleted from the Mac (`Tools/Cloudflare`, `cf.sh DELETE`);
-  the shared policy `invoices-roy` stays. Curl after 30 s: `rainsus.roykisluk.com`, `rainsus.pages.dev` and a
-  `<hash>.rainsus.pages.dev` deploy all → 200, no login. Data credits (IMS, Open-Meteo) are on the page.
+- **2026-12-01 — site and repo made public (Roy).** Cloudflare Access app removed from the Mac. Curl after 30 s: `rainsus.roykisluk.com`, `rainsus.pages.dev` and a
+  `<hash>.rainsus.pages.dev` deploy all → 200, no login. Data credits (IMS, Open-Meteo) are on the page. Repo made public after
+  scrubbing this file; older commits still hold two first names, team/policy names and an env-file path (no secrets);
+  Roy chose not to rewrite history.
