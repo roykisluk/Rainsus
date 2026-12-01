@@ -2,7 +2,7 @@
 
 Multi-model weather forecast for Israel, 0–72 h: 13 global models (Open-Meteo) side by side with the Israel
 Meteorological Service (IMS), so you can see when they agree and when they split. Name = rain + consensus.
-Live at https://rainsus.roykisluk.com (Cloudflare Pages project `rainsus`, behind Cloudflare Access).
+Live at https://rainsus.roykisluk.com (Cloudflare Pages project `rainsus`, public, no login since 2026-12-01).
 
 ## Files
 - `public/index.html` — the whole app: one page, inline JS/CSS, uPlot 1.6.31 from jsdelivr. Mobile first.
@@ -81,3 +81,6 @@ Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No bra
   derived works if the page says **prominently** that the source is IMS, that IMS bears no responsibility and is not a
   party to it; no commercial or scraping clause. Open-Meteo free API = non-commercial, data CC BY 4.0 (credit + say what
   was changed). Both credits now sit under the plot key. Keep the site non-commercial.
+- **2026-12-01 — site made public (Roy).** Access app `rainsus` deleted from the Mac (`Tools/Cloudflare`, `cf.sh DELETE`);
+  the shared policy `invoices-roy` stays. Curl after 30 s: `rainsus.roykisluk.com`, `rainsus.pages.dev` and a
+  `<hash>.rainsus.pages.dev` deploy all → 200, no login. Data credits (IMS, Open-Meteo) are on the page.
