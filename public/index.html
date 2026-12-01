@@ -8,11 +8,11 @@
 <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js"></script>
 <style>
   :root { --bg:#fff; --card:#f5f5f5; --text:#191919; --muted:#666; --grid:#e6e6e6; --model:rgba(110,110,110,.35);
-          --median:#257de0; --band:rgba(37,125,224,.16); --ims:#f47230; --wet:rgba(37,125,224,.10);
+          --median:#257de0; --band:rgba(37,125,224,.16); --ims:#f47230;
           --good:#0aac23; --split:#d28e05; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#191919; --card:#262626; --text:#efefef; --muted:#9c9c9c; --grid:#333; --model:rgba(170,170,170,.3);
-            --median:#338ced; --band:rgba(51,140,237,.22); --ims:#e76624; --wet:rgba(51,140,237,.14);
+            --median:#338ced; --band:rgba(51,140,237,.22); --ims:#e76624;
             --good:#0aac23; --split:#fbb315; }
   }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
@@ -82,7 +82,11 @@
     <span><i style="border-color:var(--median)"></i>model median</span>
     <span><i style="border-top:8px solid var(--band)"></i>middle half of models</span>
     <span><i style="border-color:var(--model);border-top-width:1px"></i>each model</span>
+    <span id="shadekey"><i style="border-top:4px solid var(--median)"></i>rain hours (most models or IMS)</span>
   </div>
+  <small>Data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0; medians and ranges computed here) and the
+    <a href="https://ims.gov.il/">Israel Meteorological Service</a> (IMS). The IMS is not a party to this page and bears no
+    responsibility for it or for any use of its data.</small>
   <div id="charts"></div>
   <div id="board" class="exp"></div>
   <div id="text"></div>
@@ -240,6 +244,7 @@ function render() {
   charts.forEach(c => c.destroy()); charts = [];
   const { x, keys, share, imsP } = D;
   $('headline').textContent = headline();
+  $('shadekey').hidden = !on('shade');
   $('cards').innerHTML = D.days.slice(0, 3).map(s => `<div class="card" data-day="${s.d}">
       <div class="day">${dayName(s.d)}</div><div class="icon">${s.icon}</div><div class="verdict">${s.verdict}</div>
       <div class="line">${fmt(s.med, s.med < 10 ? 1 : 0)} mm · <span class="ims">IMS ${fmt(s.iP, s.iP < 10 ? 1 : 0)}</span></div>
@@ -281,7 +286,7 @@ function render() {
   // plots
   $('charts').innerHTML = '';
   ensemble('Temperature', '°C', D.T, D.imsT, 1);
-  ensemble('Rain', 'mm/h', D.P, imsP, 1, 0);
+  ensemble('Rain', 'mm/h', D.P, imsP, 1, 0, false, true);
   simple('Chance of rain', '%', [['Models with rain', share, css('--median'), 2], ['IMS rain chance', D.imsC, css('--ims'), 3]]);
   ensemble('Wind', 'km/h', D.W, D.imsW, 0, 0);
   if (on('gusts')) ensemble(tag('gusts'), 'km/h', D.G, D.imsG, 0, 0, true);
@@ -319,10 +324,10 @@ function zoom(day, keep) {
   $('zoomnote').textContent = s ? `Plots show ${dayName(s.d, true)} only · tap it again for all 72 h` : 'Tap a day to zoom the plots';
 }
 
-function panel(title, isExp) {
+function panel(title, unit, isExp) {
   const box = document.createElement('div');
   if (isExp) box.className = 'exp';
-  box.innerHTML = `<h2>${title}</h2><div class="readout"></div><div class="plot"></div>`;
+  box.innerHTML = `<h2>${title} <small>${unit}</small></h2><div class="readout"></div><div class="plot"></div>`;
   $('charts').append(box);
   return box;
 }
@@ -330,13 +335,18 @@ function panel(title, isExp) {
 function plot(box, unit, data, series, extra = {}, yMin) {
   const ro = box.querySelector('.readout');
   const axis = { stroke: css('--muted'), grid: { stroke: css('--grid'), width: 1 }, ticks: { show: false } };
-  const shade = u => { // 4 Rain shading: tint hours where most models (or IMS) have rain
-    if (!on('shade')) return;
-    const { ctx, bbox } = u; ctx.save(); ctx.fillStyle = css('--wet');
-    D.wet.forEach((w, i) => {
+  const hour = t => local(t).slice(11, 13);
+  const label = t => hour(t) === '00' ? new Date(t * 1e3).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short' }) : hour(t);
+  const marks = u => { // midnight lines; 4 Rain shading = a strip under the plot marking wet hours
+    const { ctx, bbox } = u, px = devicePixelRatio || 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(bbox.left, 0, bbox.width, ctx.canvas.height); ctx.clip();
+    ctx.fillStyle = css('--muted'); ctx.globalAlpha = .6;
+    D.x.forEach(t => { if (hour(t) === '00') ctx.fillRect(Math.round(u.valToPos(t, 'x', true)), bbox.top, px, bbox.height); });
+    ctx.fillStyle = css('--median'); ctx.globalAlpha = .8;
+    if (on('shade')) D.wet.forEach((w, i) => {
       if (!w) return;
       const a = u.valToPos(D.x[i] - 1800, 'x', true), b = u.valToPos(D.x[i] + 1800, 'x', true);
-      ctx.fillRect(a, bbox.top, b - a, bbox.height);
+      ctx.fillRect(a, bbox.top + bbox.height + 2 * px, b - a, 4 * px);
     });
     ctx.restore();
   };
@@ -345,16 +355,15 @@ function plot(box, unit, data, series, extra = {}, yMin) {
     tzDate: ts => uPlot.tzDate(new Date(ts * 1e3), TZ),
     cursor: { sync: { key: 'rainsus' }, points: { show: false } },
     scales: { y: { range: (u, lo, hi) => yMin === 0 ? [0, unit === '%' ? 100 : Math.max(Math.ceil(hi * 1.1), 2)] : [Math.floor(lo - 1), Math.ceil(hi + 1)] } },
-    axes: [{ ...axis, values: [[86400, '{DD}/{MM}', null, null, null, null, null, null, 0], [3600, '{HH}', '{DD}/{MM}', null, null, null, null, null, 0]] },
-           { ...axis, label: unit, size: 44 }],
-    hooks: { setCursor: [u => { ro.textContent = box.readout(u.cursor.idx ?? zoomStart()); }], drawAxes: [shade] },
+    axes: [{ ...axis, size: 30, gap: 10, values: (u, ts) => ts.map(label) }, { ...axis, size: 36 }],
+    hooks: { setCursor: [u => { ro.textContent = box.readout(u.cursor.idx ?? zoomStart()); }], drawAxes: [marks] },
   }, data, box.querySelector('.plot'));
   u.box = box;
   charts.push(u);
 }
 
-function ensemble(title, unit, rows, ims, dec, yMin, isExp) {
-  const box = panel(title, isExp), x = D.x;
+function ensemble(title, unit, rows, ims, dec, yMin, isExp, rain) {
+  const box = panel(title, unit, isExp), x = D.x;
   const cols = columns(rows, x.length);
   const q = p => cols.map(c => quantile(c, p));
   const med = q(.5), lo = q(.25), hi = q(.75);
@@ -367,16 +376,19 @@ function ensemble(title, unit, rows, ims, dec, yMin, isExp) {
   box.readout = i => `${new Date(x[i] * 1e3).toLocaleString('en-GB', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ` +
     `IMS ${fmt(ims[i], dec)} · median ${fmt(med[i], dec)} · models ${fmt(cols[i][0], dec)}–${fmt(cols[i][cols[i].length - 1], dec)} ${unit}` +
     (on('outlier') ? outlier(i) : '');
-  plot(box, unit, [x, ...rows, lo, hi, med, ims], [
-    ...rows.map(() => ({ stroke: css('--model'), width: 1 })),
-    { stroke: 'transparent' }, { stroke: 'transparent' },
-    { stroke: css('--median'), width: 2 },
-    { stroke: css('--ims'), width: 3 },
+  // rain is an hourly total: steps for models, bars for IMS; median drawn last so the bars don't hide it
+  const paths = rain ? uPlot.paths.stepped({ align: 1 }) : undefined;
+  plot(box, unit, [x, ...rows, lo, hi, ims, med], [
+    ...rows.map(() => ({ stroke: css('--model'), width: 1, paths })),
+    { stroke: 'transparent', paths }, { stroke: 'transparent', paths },
+    rain ? { fill: css('--ims') + 'b3', stroke: 'transparent', paths: uPlot.paths.bars({ size: [0.7, 10] }) }
+         : { stroke: css('--ims'), width: 3 },
+    { stroke: css('--median'), width: 2, paths },
   ], { bands: [{ series: [n + 2, n + 1], fill: css('--band') }] }, yMin);
 }
 
 function simple(title, unit, lines, isExp, dec = 0) {
-  const box = panel(title, isExp);
+  const box = panel(title, unit, isExp);
   box.readout = i => lines.map(([name, v]) => `${name} ${fmt(v[i], dec)}${unit}`).join(' · ');
   plot(box, unit, [D.x, ...lines.map(l => l[1])], lines.map(([, , stroke, width]) => ({ stroke, width })), {}, 0);
 }

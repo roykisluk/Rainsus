@@ -16,7 +16,7 @@ card, table row or strip day to zoom all plots to that day (tap again for 72 h);
 **Trial features** (🧪 chips, all on by default, each switch remembered per browser). Roy picks which to keep; delete
 the rest from `EXP`, `render()` and the CSS under `/* experiments */`:
 1 Now (current hour) · 2 Rain strip (72 h, one cell per hour) · 3 Rain windows (list of wet spells) · 4 Rain shading
-(tints wet hours on every plot) · 5 Name the outlier (readout names the model furthest from the median) ·
+(blue strip under every plot marks wet hours) · 5 Name the outlier (readout names the model furthest from the median) ·
 6 Agreement charts (rain agreement %, temperature spread) · 7 Gusts plot · 8 Model table (each model vs the median).
 Agree = at least 80% of the 13 models + IMS on the same side of 1 mm that day. Wet hour = ≥ 50% of models ≥ 0.2 mm,
 or IMS ≥ 0.5 mm.
@@ -72,3 +72,12 @@ Private repo `roykisluk/Rainsus`, commit to `main`, push with `git sync`. No bra
   read `u.scales.x` straight after saw the 72 h range, so zoom looked broken. *Cause:* uPlot commits scale changes
   asynchronously. *Fix:* none needed in the app; tests wait ~300 ms before reading. Zoom also resets each value line
   to the zoomed day's first hour (`zoomStart()`), since the hook's no-cursor default had been hour 0.
+- **2026-12-01 — plots redone; IMS and Open-Meteo terms checked before going public.** *Symptom (Roy's screenshot):*
+  rain shading washed most of every plot blue in a wet week (looked like the plot background, same hue as the median),
+  midnight ticks read "00", the x-axis reserved 50 px for 20 px of labels, rotated unit labels ate width, and hourly rain
+  was drawn as smooth lines. *Fix:* wet hours = 4 px strip under the plot; faint line + weekday label at each midnight;
+  unit moved into the title; x-axis 30 px; rain as steps (models) and bars (IMS), median drawn on top.
+  *Terms:* IMS (ims.gov.il/he/termOfuse, loads by JS, read with a headless browser) allows copying, public display and
+  derived works if the page says **prominently** that the source is IMS, that IMS bears no responsibility and is not a
+  party to it; no commercial or scraping clause. Open-Meteo free API = non-commercial, data CC BY 4.0 (credit + say what
+  was changed). Both credits now sit under the plot key. Keep the site non-commercial.
