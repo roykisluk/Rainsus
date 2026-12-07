@@ -250,7 +250,11 @@ function render() {
   const { S, keys, days } = D, sp = S.spells;
   const lines = [];
   if (!sp.length) lines.push('No rain in the next 5 days.');
-  else if (sp[0].a === 1) lines.push((S.chance[1] >= 50 ? 'Raining now' : 'Rain possible now') + (sp[0].b === D.last ? '.' : `, until ${when(sp[0].b)}.`));
+  else if (sp[0].a === 1) {
+    const until = sp[0].b === D.last ? '.' : `, until ${when(sp[0].b)}.`;
+    const j = S.chance.findIndex((c, i) => i >= 1 && i <= sp[0].b && c >= 50); // first hour most sources show rain
+    lines.push(S.chance[1] >= 50 ? 'Raining now' + until : j > 0 ? `Rain possible now, likely from ${when(j - 1)}.` : 'Rain possible now' + until);
+  }
   else lines.push(`${sp[0].chance >= 50 ? 'Rain' : 'Possible rain'} from ${when(sp[0].a - 1)}.`);
   const wet = days.reduce((b, x) => (x.mm ?? 0) > (b.mm ?? 0) ? x : b, days[0]);
   if (wet.mm >= 1) lines.push(`Heaviest ${lc(dayName(wet.d))}, ${mmText(wet.mm)} mm.`);

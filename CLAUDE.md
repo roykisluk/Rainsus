@@ -13,7 +13,7 @@ Live at https://rainsus.roykisluk.com (Cloudflare Pages project `rainsus`, publi
 
 ## Page layout (2026-12-07)
 Rain aggregates only. Top to bottom: header (location, locate button) · status · headline (when rain starts or
-"Raining now, until …"; "possible" when under half the sources show rain; heaviest of the 7 days if ≥ 1 mm) · "When it rains" card, one row per spell (tap = scroll the
+"Raining now, until …"; "possible" when under half the sources show rain, then "likely from …" = first hour at ≥ 50%; heaviest of the 7 days if ≥ 1 mm) · "When it rains" card, one row per spell (tap = scroll the
 plots there) · "Next 7 days" card: readout, 7 day columns (bar = mm per day, filled/outlined as below; tap = select
 the day and, if it starts within 120 h, scroll the hourly plots there), the page's only agree/split legend · plots card: readout, then one horizontal scroll container (about 24 h per screen) holding rain per hour
 (mm), chance of rain (%), and closed `<details>` for temperature, wind and gusts (mean of sources, plain
