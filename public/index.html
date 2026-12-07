@@ -4,133 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rainsus</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css">
-<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js"></script>
 <style>
-  :root { --bg:#fff; --card:#f5f5f5; --text:#191919; --muted:#666; --grid:#e6e6e6; --model:rgba(110,110,110,.35);
-          --median:#257de0; --band:rgba(37,125,224,.16); --ims:#f47230;
-          --good:#0aac23; --split:#d28e05; }
+  :root { --bg:#f3f6f8; --card:#ffffff; --text:#14212b; --muted:#56646f; --line:#dde4ea; --rain:#1565c0; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#191919; --card:#262626; --text:#efefef; --muted:#9c9c9c; --grid:#333; --model:rgba(170,170,170,.3);
-            --median:#338ced; --band:rgba(51,140,237,.22); --ims:#e76624;
-            --good:#0aac23; --split:#fbb315; }
+    :root { --bg:#10181f; --card:#1a242d; --text:#e8eef2; --muted:#94a3af; --line:#2b3843; --rain:#4c9bf0; }
   }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:12px 16px 40px; }
-  header { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  h1 { font-size:20px; margin:0 8px 0 0; }
-  select, button { font:inherit; padding:6px 8px; color:var(--text); background:var(--bg); border:1px solid var(--grid); border-radius:6px; }
-  select { flex:1; min-width:0; }
-  small { color:var(--muted); }
-  #headline { font-size:17px; font-weight:600; margin:12px 0 8px; }
-  #cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-  .card { background:var(--card); border-radius:10px; padding:8px; cursor:pointer; border:2px solid transparent; }
-  .card.sel, tr.sel td { border-color:var(--median); }
-  tr.sel td { background:var(--card); }
-  .card .day { font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:.04em; }
-  .card .icon { font-size:28px; line-height:1.2; }
-  .card .verdict { font-weight:600; }
-  .card .line { font-size:13px; font-variant-numeric:tabular-nums; }
-  .badge { font-size:12px; font-weight:600; }
-  .agree { color:var(--good); } .split { color:var(--split); }
-  #zoomnote { color:var(--muted); font-size:13px; min-height:1.2em; margin-top:6px; }
-  .key { color:var(--muted); font-size:13px; margin:14px 0 4px; display:flex; gap:14px; flex-wrap:wrap; }
-  .key i { display:inline-block; width:18px; height:0; border-top:2px solid; vertical-align:middle; margin-right:4px; }
-  h2 { font-size:15px; margin:18px 0 0; }
-  .readout { color:var(--muted); font-size:13px; min-height:1.4em; font-variant-numeric:tabular-nums; }
-  table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; margin-top:8px; }
-  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
-  #days tr[data-day] { cursor:pointer; }
-  th { color:var(--muted); font-weight:500; }
-  .ims { color:var(--ims); font-weight:600; }
-  #text { white-space:pre-line; direction:rtl; text-align:right; margin-top:14px; }
-  #status, footer { color:var(--muted); font-size:13px; }
-  .u-legend { display:none; }
-  /* experiments */
-  #exp { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0; font-size:13px; }
-  #exp span { color:var(--muted); align-self:center; }
-  #exp button { padding:3px 8px; font-size:13px; border-radius:14px; }
-  #exp button.on { background:var(--median); border-color:var(--median); color:#fff; }
-  .exp h2::before { content:'🧪 '; }
-  #strip .days { display:flex; gap:2px; margin-top:6px; }
-  #strip .seg { cursor:pointer; min-width:0; }
-  #strip .cells, #strip .imsrow { display:flex; }
-  #strip .cells div { flex:1; height:26px; }
-  #strip .imsrow div { flex:1; height:6px; }
-  #strip .lbl { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; }
-  #now .big { font-size:22px; font-weight:600; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:16px; box-sizing:border-box; display:flex; flex-direction:column; gap:16px; }
+  a { color:inherit; }
+  :focus-visible { outline:2px solid var(--rain); outline-offset:2px; }
+  header { display:flex; gap:8px; align-items:center; }
+  .brand { font-size:20px; font-weight:700; margin-right:4px; }
+  select, #geo { font:inherit; height:44px; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  select { flex:1; min-width:0; padding:0 8px; }
+  #geo { width:44px; flex:none; display:flex; align-items:center; justify-content:center; padding:0; }
+  #status:empty { display:none; }
+  #status, .muted { color:var(--muted); font-size:13px; }
+  h1 { margin:0; font-size:21px; line-height:1.25; font-weight:650; letter-spacing:-.01em; white-space:pre-line; }
+  .card { background:var(--card); border-radius:12px; padding:12px; }
+  #spells { padding:10px 12px 2px; font-variant-numeric:tabular-nums; }
+  .h { font-weight:650; }
+  #spells .h { padding-bottom:6px; }
+  #spells button { width:100%; display:flex; flex-direction:column; justify-content:center; gap:2px; min-height:56px; padding:6px 0;
+    font:inherit; color:inherit; background:none; border:0; border-top:1px solid var(--line); text-align:left; cursor:pointer; }
+  #spells b { font-weight:600; }
+  #plots { display:flex; flex-direction:column; gap:8px; }
+  .ro { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #scroller { overflow-x:auto; overscroll-behavior-x:contain; }
+  #inner { display:flex; flex-direction:column; gap:4px; }
+  #inner > .h, #inner > .legend, #inner summary, #inner details > .ro { position:sticky; left:0; width:var(--vw); box-sizing:border-box; }
+  .unit { font-weight:400; color:var(--muted); }
+  .row { display:flex; }
+  .y { position:sticky; left:0; z-index:1; flex:none; width:24px; background:var(--card); font-size:10px; color:var(--muted); }
+  .y span { position:absolute; right:5px; }
+  svg { display:block; flex:none; }
+  .grid { stroke:var(--line); fill:none; }
+  .ax { stroke:var(--muted); opacity:.7; fill:none; }
+  .col { fill:var(--rain); }
+  .col.split { fill-opacity:.14; stroke:var(--rain); stroke-width:1.5; }
+  .sel { fill:var(--text); opacity:.07; }
+  .line { fill:none; stroke:var(--rain); stroke-width:2; }
+  svg text { font-size:10px; fill:var(--muted); }
+  svg text.day { font-weight:600; fill:var(--text); }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--muted); padding:4px 0; }
+  .legend span { display:flex; gap:5px; align-items:center; }
+  .sw { box-sizing:border-box; width:10px; height:12px; border-radius:2px; background:var(--rain); }
+  .sw.split { border:1.5px solid var(--rain); background:color-mix(in srgb, var(--rain) 14%, transparent); }
+  summary { min-height:44px; padding:12px 0; box-sizing:border-box; font-weight:600; cursor:pointer; }
+  #inner summary { border-top:1px solid var(--line); }
+  #inner details > .ro { padding-bottom:4px; }
+  #about { padding:0 12px; }
+  #about p { margin:0 0 10px; font-size:13px; color:var(--muted); }
+  footer { font-size:12px; color:var(--muted); }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Rainsus</h1>
+    <div class="brand">Rainsus</div>
     <select id="loc" dir="auto" aria-label="IMS forecast point"></select>
-    <button id="geo" title="Nearest IMS point">📍</button>
+    <button id="geo" aria-label="Use my location"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
   </header>
   <div id="status">Loading…</div>
-  <div id="headline"></div>
-  <div id="cards"></div>
-  <div id="zoomnote"></div>
-  <div id="exp"></div>
-  <div id="now" class="exp"></div>
-  <div id="strip" class="exp"></div>
-  <div id="windows" class="exp"></div>
-  <table id="days"></table>
-  <div class="key">
-    <span><i style="border-color:var(--ims);border-top-width:3px"></i>IMS</span>
-    <span><i style="border-color:var(--median)"></i>model median</span>
-    <span><i style="border-top:8px solid var(--band)"></i>middle half of models</span>
-    <span><i style="border-color:var(--model);border-top-width:1px"></i>each model</span>
-    <span id="shadekey"><i style="border-top:4px solid var(--median)"></i>rain hours (most models or IMS)</span>
+  <h1 id="headline"></h1>
+  <div id="spells" class="card" hidden></div>
+  <div id="plots" class="card">
+    <div id="ro" class="ro" aria-live="polite"></div>
+    <div id="scroller" tabindex="0" aria-label="Forecast plots for the next 72 hours; scroll sideways, arrow keys move the selected hour">
+      <div id="inner">
+        <div class="h">Rain per hour <span class="unit">mm</span></div>
+        <div id="p-mm"></div>
+        <div class="h">Chance of rain <span class="unit">%</span></div>
+        <div id="p-chance"></div>
+        <div class="legend"><span><i class="sw"></i>sources agree (4 in 5 or more)</span><span><i class="sw split"></i>sources split</span></div>
+        <details><summary>Temperature <span class="unit">°C</span></summary><div id="ro-t" class="ro"></div><div id="p-t"></div></details>
+        <details><summary>Wind <span class="unit">km/h</span></summary><div id="ro-w" class="ro"></div><div id="p-w"></div></details>
+        <details><summary>Gusts <span class="unit">km/h</span></summary><div id="ro-g" class="ro"></div><div id="p-g"></div></details>
+      </div>
+    </div>
   </div>
-  <small>Data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0; medians and ranges computed here) and the
+  <details id="about" class="card"><summary>About the numbers</summary>
+    <p>Sources: 13 weather models from Open-Meteo (ECMWF IFS 9 km and 0.25°, ECMWF AIFS (AI), DWD ICON and ICON-EU, NOAA GFS and
+      AIGFS (AI), Météo-France ARPEGE World and Europe, UK Met Office 10 km, Canada GEM, JMA GSM, CMA GRAPES), plus the Israel
+      Meteorological Service's own forecast for the chosen point.</p>
+    <p>Rain per hour is the average of the sources. Chance of rain is the share of sources showing at least 0.2 mm in that hour.</p>
+    <p>A filled column means at least 4 in 5 sources say the same thing, rain or dry. An outlined column means they are split.</p>
+    <p>A rain spell is a run of hours where at least 30% of sources show rain; short gaps are merged. Its chance is the share of
+      sources with rain at some point in the spell.</p>
+    <p>Words, as a rough guide to the spell's total: drizzle under 1 mm (ground barely wet), light rain 1 to 5 mm (wet streets),
+      rainy 5 to 20 mm (puddles, take an umbrella), heavy rain 20 to 50 mm (local flooding possible), very heavy rain above 50 mm.</p>
+  </details>
+  <footer>Data: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0; averages computed here) and the
     <a href="https://ims.gov.il/">Israel Meteorological Service</a> (IMS). The IMS is not a party to this page and bears no
-    responsibility for it or for any use of its data.</small>
-  <div id="charts"></div>
-  <div id="board" class="exp"></div>
-  <div id="text"></div>
-  <footer>
-    <p>Models (Open-Meteo): ECMWF IFS 9 km and 0.25°, ECMWF AIFS (AI), DWD ICON and ICON-EU, NOAA GFS and AIGFS (AI),
-      Météo-France ARPEGE World and Europe, UK Met Office 10 km, Canada GEM, JMA GSM, CMA GRAPES.
-      IMS: the Israel Meteorological Service's own forecast for the chosen point.</p>
-    <p><b>Agree</b> = at least 80% of the 13 models and IMS are on the same side of 1 mm of rain that day; otherwise
-      <b>Split</b>. "Models with rain" = share of models with ≥ 0.2 mm in that hour. Tap a day card or table row to zoom
-      the plots to that day; tap again for all 72 h. 🧪 = trial features, switch them with the chips.</p>
-  </footer>
+    responsibility for it or for any use of its data.</footer>
 </main>
 <script>
-const NAMES = { ecmwf_ifs: 'ECMWF 9 km', ecmwf_ifs025: 'ECMWF 0.25°', ecmwf_aifs025_single: 'ECMWF AI', icon_global: 'ICON',
-  icon_eu: 'ICON-EU', gfs_global: 'GFS', ncep_aigfs025: 'NOAA AI', meteofrance_arpege_world: 'ARPEGE World',
-  meteofrance_arpege_europe: 'ARPEGE Europe', ukmo_global_deterministic_10km: 'UK Met Office', gem_global: 'GEM',
-  jma_gsm: 'JMA', cma_grapes_global: 'CMA' };
-const MODELS = Object.keys(NAMES);
-// trial features: Roy picks which to keep (2026-11-30)
-const EXP = [['now', 'Now'], ['strip', 'Rain strip'], ['windows', 'Rain windows'], ['shade', 'Rain shading'],
-  ['outlier', 'Name the outlier'], ['confidence', 'Agreement charts'], ['gusts', 'Gusts'], ['board', 'Model table']];
+const MODELS = ['ecmwf_ifs', 'ecmwf_ifs025', 'ecmwf_aifs025_single', 'icon_global', 'icon_eu', 'gfs_global', 'ncep_aigfs025',
+  'meteofrance_arpege_world', 'meteofrance_arpege_europe', 'ukmo_global_deterministic_10km', 'gem_global', 'jma_gsm',
+  'cma_grapes_global'];
 const TZ = 'Asia/Jerusalem';
 const $ = id => document.getElementById(id);
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const num = v => (v == null || v === '' || +v <= -999) ? null : +v;
 const local = t => new Date(t * 1000).toLocaleString('sv-SE', { timeZone: TZ }); // "2026-11-30 14:00:00"
 const fmt = (v, d = 0) => v == null ? '–' : v.toFixed(d);
+const mmText = v => fmt(v, v < 10 ? 1 : 0);
 const sum = a => a.reduce((s, v) => s + (v || 0), 0);
 const mean = a => { const b = a.filter(v => v != null); return b.length ? sum(b) / b.length : null; };
-const sorted = a => a.filter(v => v != null).sort((p, q) => p - q);
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 
-function quantile(s, q) {
-  if (!s.length) return null;
-  const i = (s.length - 1) * q, lo = Math.floor(i);
-  return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo);
-}
-// per hour: sorted non-null model values
-const columns = (rows, n) => Array.from({ length: n }, (_, i) => sorted(rows.map(r => r[i])));
+let locations = [], D = null, W = 12, vw = 0;
 
-let locations = [], charts = [], D = null, zoomDay = null;
-let expOn = (() => { try { return JSON.parse(store.get('exp')) || {}; } catch { return {}; } })();
-const on = k => expOn[k] !== false; // all trials on by default
+// rows = per-source precipitation by stamp; stamp j holds the hour ending at t_j, so interval j = [t_(j-1), t_j], j >= 1
+function summarize(rows) {
+  const N = rows[0].length, mm = [null], chance = [null], agree = [null], cnt = [null], spells = [];
+  for (let j = 1; j < N; j++) {
+    const v = rows.map(r => r[j]).filter(x => x != null), k = v.filter(x => x >= 0.2).length;
+    mm[j] = v.length ? sum(v) / v.length : 0;
+    chance[j] = v.length ? 100 * k / v.length : 0;
+    cnt[j] = [Math.max(k, v.length - k), v.length];
+    agree[j] = v.length > 0 && cnt[j][0] / v.length >= 0.8;
+    if (chance[j] >= 30) { const s = spells.at(-1); if (s && j - s.b <= 3) s.b = j; else spells.push({ a: j, b: j }); }
+  }
+  for (const s of spells) {
+    const part = rows.map(r => r.slice(s.a, s.b + 1)).filter(p => p.some(x => x != null));
+    s.total = sum(mm.slice(s.a, s.b + 1));
+    s.chance = part.length ? 100 * part.filter(p => p.some(x => x >= 0.2)).length / part.length : 0;
+    s.word = s.total < 1 ? 'Drizzle' : s.total < 5 ? 'Light rain' : s.total < 20 ? 'Rainy' : s.total < 50 ? 'Heavy rain' : 'Very heavy rain';
+  }
+  return { mm, chance, agree, cnt, spells };
+}
+
+function selftest() {
+  const bad = [], t = (c, m) => { console.assert(c, m); if (!c) bad.push(m); };
+  const S = summarize([[5, 1, 1, 0, 0, 1, 0, 0, 0, 0.5], [5, 1, 1, 0, 0, 1, 0, 0, 0, null], [5, 1, 0, 0, 0, 1, 0, 0, 0, null],
+                       [5, 1, 0, 0, 0, 0, 0, 0, 0, null], [5, 0, 0, 0, 0, 0, 0, 0, 0, null]]);
+  t(S.mm[0] == null && Math.abs(S.mm[1] - 0.8) < 1e-9 && S.mm[9] === 0.5, 'mm mean');
+  t(S.chance[1] === 80 && S.chance[2] === 40 && S.chance[9] === 100, 'chance');
+  t(S.agree[1] && !S.agree[2] && !S.agree[5] && S.agree[3] && S.cnt[2].join() === '3,5', 'agree/split');
+  t(S.spells.length === 2 && S.spells[0].a === 1 && S.spells[0].b === 5 && S.spells[1].a === 9, 'spell boundaries and gap merging');
+  t(Math.abs(S.spells[0].total - 1.8) < 1e-9 && S.spells[0].chance === 80 && S.spells[1].chance === 100, 'spell total and chance');
+  t(S.spells[0].word === 'Light rain' && S.spells[1].word === 'Drizzle', 'spell word');
+  $('status').textContent = bad.length ? 'selftest failed: ' + bad.join(', ') : 'selftest ok';
+}
 
 async function init() {
   const r = await fetch('/ims/locations');
@@ -161,240 +178,126 @@ async function load() {
     fetch('/ims/' + loc.lid).then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
   if (!om.hourly) { $('status').textContent = 'Open-Meteo error: ' + (om.reason || 'no data'); return; }
-  const x = om.hourly.time, n = x.length, keys = x.map(local);
-  const imsAt = f => keys.map(k => num(ims?.data?.[k.slice(0, 10)]?.hourly?.[k.slice(11, 16)]?.[f]));
-  const mod = v => MODELS.map(m => (om.hourly[`${v}_${m}`] || []).slice(0, n));
-  const P = mod('precipitation'), imsP = imsAt('rain');
-  const share = columns(P, n).map(c => c.length ? 100 * c.filter(v => v >= 0.2).length / c.length : null);
-  const dates = [...new Set(keys.map(k => k.slice(0, 10)))];
-  D = { x, n, keys, dates, ims, P, imsP, share,
-        T: mod('temperature_2m'), W: mod('wind_speed_10m'), G: mod('wind_gusts_10m'),
-        imsT: imsAt('precise_temperature'), imsW: imsAt('wind_speed'), imsG: imsAt('gust_speed'), imsC: imsAt('rain_chance'),
-        wet: x.map((_, i) => (share[i] ?? 0) >= 50 || (imsP[i] ?? 0) >= 0.5) };
-  D.medT = columns(D.T, n).map(c => quantile(c, .5));
-  D.days = dates.map(daySummary);
-  D.windows = rainWindows();
-  if (zoomDay && !dates.includes(zoomDay)) zoomDay = null;
+  const keys = om.hourly.time.map(local);
+  // 13 models + IMS as a 14th source; a missing IMS is a row of nulls
+  const rows = (v, f) => [...MODELS.map(m => keys.map((_, i) => om.hourly[`${v}_${m}`]?.[i] ?? null)),
+    keys.map(k => num(ims?.data?.[k.slice(0, 10)]?.hourly?.[k.slice(11, 16)]?.[f]))];
+  const avg = rs => keys.map((_, i) => mean(rs.map(r => r[i])));
+  D = { keys, dates: [...new Set(keys.map(k => k.slice(0, 10)))], last: keys.length - 1, sel: 1,
+        S: summarize(rows('precipitation', 'rain')), T: avg(rows('temperature_2m', 'precise_temperature')),
+        Wd: avg(rows('wind_speed_10m', 'wind_speed')), G: avg(rows('wind_gusts_10m', 'gust_speed')) };
   render();
-  const today = ims?.data?.[dates[0]]?.country;
-  $('text').textContent = today ? `תחזית השירות המטאורולוגי (${today.created.slice(5, 16)}):\n${today.description}` : '';
-  $('status').textContent = ims ? '' : 'IMS forecast not available right now; showing models only.';
+  $('status').textContent = ims?.data ? '' : 'IMS forecast not available right now; using the 13 models only.';
 }
 
-function dayName(d, long) {
+function dayName(d) {
   const i = D.dates.indexOf(d);
   if (i === 0) return 'Today';
   if (i === 1) return 'Tomorrow';
-  return new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: long ? 'long' : 'short' });
+  return new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' });
 }
 const lc = s => s.replace(/^T(oday|omorrow)$/, 't$1'); // mid-sentence
+const cap = s => s[0].toUpperCase() + s.slice(1);
 const when = i => {
   const d = D.keys[i].slice(0, 10), h = +D.keys[i].slice(11, 13);
   const name = D.dates.indexOf(d) === 0 && h >= 18 ? 'tonight' : lc(dayName(d));
   return `${name} ${D.keys[i].slice(11, 16)}`;
 };
-
-function daySummary(d) {
-  const { keys, P, T, imsP, imsT } = D;
-  const idx = keys.map((k, i) => k.startsWith(d) ? i : -1).filter(i => i >= 0);
-  const tot = sorted(P.map(r => idx.some(i => r[i] != null) ? sum(idx.map(i => r[i])) : null));
-  const hi = sorted(T.map(r => { const v = idx.map(i => r[i]).filter(v => v != null); return v.length ? Math.max(...v) : null; }));
-  const iP = idx.some(i => imsP[i] != null) ? sum(idx.map(i => imsP[i])) : null;
-  const iTs = idx.map(i => imsT[i]).filter(v => v != null);
-  const votes = tot.filter(v => v >= 1).length + (iP != null && iP >= 1 ? 1 : 0);
-  const voters = tot.length + (iP != null ? 1 : 0);
-  const s = voters ? votes / voters : 0;
-  const all = sorted([...tot, iP]);
-  const mm = quantile(all, .5) ?? 0;
-  const [icon, verdict] = mm < 0.5 ? ['🌤', 'Dry'] : mm < 5 ? ['🌦', 'Showers'] : mm < 20 ? ['🌧', 'Rainy'] : ['⛈', 'Heavy rain'];
-  const sm = tot.length ? tot.filter(v => v >= 1).length / tot.length : 0;
-  const words = sm >= .8 ? 'Nearly all models: rain' : sm >= .5 ? 'Most models: rain' : sm > .2 ? 'Some models: rain' : 'Models: dry';
-  return { d, idx, tot, hi, iP, iHi: iTs.length ? Math.max(...iTs) : null, agree: s <= .2 || s >= .8, votes, voters,
-           icon, verdict, words, med: quantile(tot, .5), hiMed: quantile(hi, .5) };
-}
-
-// runs of wet hours, gaps of up to 2 dry hours merged
-function rainWindows() {
-  const w = []; let cur = null;
-  D.wet.forEach((v, i) => { if (!v) return; if (cur && i - cur.e <= 3) cur.e = i; else w.push(cur = { s: i, e: i }); });
-  return w.map(o => {
-    const r = Array.from({ length: o.e - o.s + 1 }, (_, k) => o.s + k);
-    const tot = sorted(D.P.map(row => sum(r.map(i => row[i]))));
-    return { ...o, peak: Math.max(...r.map(i => D.share[i] ?? 0)), med: quantile(tot, .5), ims: sum(r.map(i => D.imsP[i])) };
-  });
-}
-
-const badge = s => s.agree ? '<span class="badge agree">● Agree</span>' : '<span class="badge split">◐ Split</span>';
-
-function headline() {
-  const days = D.days.slice(0, 3), w = D.windows;
-  if (!w.length) {
-    const his = sorted(days.map(s => s.hiMed));
-    return `🌤 Dry for the next 3 days · highs ${fmt(his[0])}–${fmt(his[his.length - 1])}°`;
-  }
-  const parts = [w[0].s === 0 ? '🌧 Raining now' : `🌧 Rain from ${when(w[0].s)}`];
-  const heavy = days.reduce((b, s) => (s.med ?? 0) > (b.med ?? 0) ? s : b, days[0]);
-  if ((heavy.med ?? 0) >= 1) parts.push(`heaviest ${lc(dayName(heavy.d))} (~${fmt(heavy.med)} mm, IMS ${fmt(heavy.iP)})`);
-  const split = days.filter(s => !s.agree).map(s => lc(dayName(s.d)));
-  parts.push(split.length ? `models split on ${split.join(', ')}` : 'models agree');
-  return parts.join(' · ');
-}
+const stamp = i => new Date(D.keys[i].slice(0, 10) + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + D.keys[i].slice(11, 16);
 
 function render() {
-  charts.forEach(c => c.destroy()); charts = [];
-  const { x, keys, share, imsP } = D;
-  $('headline').textContent = headline();
-  $('shadekey').hidden = !on('shade');
-  $('cards').innerHTML = D.days.slice(0, 3).map(s => `<div class="card" data-day="${s.d}">
-      <div class="day">${dayName(s.d)}</div><div class="icon">${s.icon}</div><div class="verdict">${s.verdict}</div>
-      <div class="line">${fmt(s.med, s.med < 10 ? 1 : 0)} mm · <span class="ims">IMS ${fmt(s.iP, s.iP < 10 ? 1 : 0)}</span></div>
-      <div class="line">${fmt(s.hiMed)}° · <span class="ims">IMS ${fmt(s.iHi)}°</span></div>${badge(s)}</div>`).join('');
+  const { S, keys } = D, sp = S.spells;
+  const lines = [];
+  if (!sp.length) lines.push('No rain in the next 72 hours.');
+  else if (sp[0].a === 1) lines.push((S.chance[1] >= 50 ? 'Raining now' : 'Rain possible now') + (sp[0].b === D.last ? '.' : `, until ${when(sp[0].b)}.`));
+  else lines.push(`${sp[0].chance >= 50 ? 'Rain' : 'Possible rain'} from ${when(sp[0].a - 1)}.`);
+  const byDay = {}; // interval j counts on the day it starts
+  S.mm.forEach((v, j) => { if (j) { const d = keys[j - 1].slice(0, 10); byDay[d] = (byDay[d] || 0) + v; } });
+  const [wd, wmm] = Object.entries(byDay).reduce((b, e) => e[1] > b[1] ? e : b, ['', 0]);
+  if (wmm >= 1) lines.push(`Heaviest ${lc(dayName(wd))}, ${mmText(wmm)} mm.`);
+  $('headline').textContent = lines.join('\n');
 
-  $('exp').innerHTML = '<span>🧪 Try:</span>' + EXP.map(([k, l], i) =>
-    `<button data-exp="${k}" class="${on(k) ? 'on' : ''}">${i + 1} ${l}</button>`).join('');
-  $('exp').querySelectorAll('button').forEach(b => b.onclick = () => {
-    expOn[b.dataset.exp] = !on(b.dataset.exp); store.set('exp', JSON.stringify(expOn)); render();
+  $('spells').hidden = !sp.length;
+  $('spells').innerHTML = '<div class="h">When it rains</div>' + sp.map((s, i) => {
+    const end = keys[s.a - 1].slice(0, 10) === keys[s.b].slice(0, 10) ? keys[s.b].slice(11, 16) : when(s.b);
+    return `<button data-i="${i}"><b>${cap(when(s.a - 1))} to ${end}</b>
+      <span class="muted">${s.word}, ${mmText(s.total)} mm, ${fmt(s.chance)}% chance</span></button>`;
+  }).join('');
+  $('spells').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const s = sp[b.dataset.i];
+    $('scroller').scrollTo({ left: (s.a - 2) * W, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    select(s.a);
   });
-  const tag = k => `${EXP.findIndex(e => e[0] === k) + 1} · ${EXP.find(e => e[0] === k)[1]}`;
-
-  // 1 Now
-  const i0 = D.imsT[0] == null && D.n > 1 ? 1 : 0, colsW = columns(D.W, D.n);
-  $('now').innerHTML = !on('now') ? '' : `<h2>${tag('now')}</h2>
-    <div><span class="big">${fmt(D.medT[0])}°</span> <span class="ims">IMS ${fmt(D.imsT[i0])}°</span> ·
-    ${(share[0] ?? 0) >= 50 ? 'raining' : 'dry'} (${fmt(share[0])}% of models) · wind ${fmt(quantile(colsW[0], .5))} km/h
-    <small>(${keys[0].slice(11, 16)})</small></div>`;
-
-  // 2 Rain strip: one cell per hour, darker = more models with rain; orange tick = IMS rain
-  $('strip').innerHTML = !on('strip') ? '' : `<h2>${tag('strip')}</h2><small>darker = more models with rain · orange = IMS rain</small>
-    <div class="days">${D.days.map(s => `<div class="seg" data-day="${s.d}" style="flex:${s.idx.length}">
-      <div class="cells">${s.idx.map(i => `<div title="${keys[i].slice(5, 16)} ${fmt(share[i])}%" style="background:color-mix(in srgb, var(--median) ${share[i] ?? 0}%, var(--card))"></div>`).join('')}</div>
-      <div class="imsrow">${s.idx.map(i => `<div style="background:${(imsP[i] ?? 0) >= 0.2 ? 'var(--ims)' : 'transparent'}"></div>`).join('')}</div>
-      <div class="lbl">${dayName(s.d)} ${fmt(s.hiMed)}°</div></div>`).join('')}</div>`;
-
-  // 3 Rain windows
-  $('windows').innerHTML = !on('windows') ? '' : `<h2>${tag('windows')}</h2>` + (D.windows.length ? '<table>' + D.windows.map(w =>
-    `<tr><td>${when(w.s)} → ${when(w.e + 1 < D.n ? w.e + 1 : w.e)}</td><td>up to ${fmt(w.peak)}% of models</td>
-     <td>~${fmt(w.med, 1)} mm</td><td class="ims">IMS ${fmt(w.ims, 1)}</td></tr>`).join('') + '</table>' : '<small>No rain in the next 72 h.</small>');
-
-  // plain-word day table
-  $('days').innerHTML = `<tr><th></th><th>Rain</th><th>IMS</th><th>High</th><th>IMS</th></tr>` + D.days.map(s =>
-    `<tr data-day="${s.d}"><td>${dayName(s.d)}${s.idx.length < 24 ? ` <small>(${s.idx.length}h)</small>` : ''}</td>
-     <td>${s.words} <small>~${fmt(s.med, 1)} mm</small><br>${badge(s)} <small>${s.votes} of ${s.voters} ≥ 1 mm</small></td>
-     <td class="ims">${fmt(s.iP, 1)} mm</td>
-     <td>${fmt(s.hiMed)}° <small>(${fmt(s.hi[0])}–${fmt(s.hi[s.hi.length - 1])})</small></td><td class="ims">${fmt(s.iHi)}°</td></tr>`).join('');
-
-  // plots
-  $('charts').innerHTML = '';
-  ensemble('Temperature', '°C', D.T, D.imsT, 1);
-  ensemble('Rain', 'mm/h', D.P, imsP, 1, 0, false, true);
-  simple('Chance of rain', '%', [['Models with rain', share, css('--median'), 2], ['IMS rain chance', D.imsC, css('--ims'), 3]]);
-  ensemble('Wind', 'km/h', D.W, D.imsW, 0, 0);
-  if (on('gusts')) ensemble(tag('gusts'), 'km/h', D.G, D.imsG, 0, 0, true);
-  if (on('confidence')) {
-    const agreeR = share.map(s => s == null ? null : Math.abs(s - 50) * 2);
-    simple(tag('confidence') + ': rain', '%', [['Agreement on rain (100 = all models same)', agreeR, css('--median'), 2]], true);
-    const spreadT = columns(D.T, D.n).map(c => c.length ? quantile(c, .75) - quantile(c, .25) : null);
-    simple(tag('confidence') + ': temperature', '°C', [['Spread of middle half of models', spreadT, css('--median'), 2]], true, 1);
-  }
-
-  // 8 Model table: how far each model sits from the rest over the 72 h
-  if (on('board')) {
-    const medTot = quantile(sorted(D.P.map(r => sum(r))), .5);
-    const rows = [['IMS', D.imsT, imsP, true], ...MODELS.map((m, k) => [NAMES[m], D.T[k], D.P[k]])].map(([name, t, p, isIms]) => {
-      const dev = mean(t.map((v, i) => v == null || D.medT[i] == null ? null : v - D.medT[i]));
-      return { name, dev, tot: sum(p), isIms };
-    }).sort((a, b) => !!b.isIms - !!a.isIms || Math.abs(b.dev ?? 0) - Math.abs(a.dev ?? 0));
-    $('board').innerHTML = `<h2>${tag('board')}</h2><small>most different from the model median first · 72 h</small><table>
-      <tr><th>Model</th><th>Temp vs median</th><th>Rain 72 h <small>(median ${fmt(medTot, 1)})</small></th></tr>` +
-      rows.map(r => `<tr class="${r.isIms ? 'ims' : ''}"><td>${r.name}</td><td>${r.dev == null ? '–' : (r.dev > 0 ? '+' : '') + r.dev.toFixed(1) + '°'}</td><td>${fmt(r.tot, 1)} mm</td></tr>`).join('') + '</table>';
-  } else $('board').innerHTML = '';
-
-  document.querySelectorAll('[data-day]').forEach(el => el.onclick = () => zoom(el.dataset.day));
-  zoom(zoomDay, true);
+  drawPlots();
 }
 
-const zoomStart = () => D.days.find(s => s.d === zoomDay)?.idx[0] ?? 0;
-
-function zoom(day, keep) {
-  if (!keep) zoomDay = zoomDay === day ? null : day;
-  const s = D.days.find(s => s.d === zoomDay);
-  const [a, b] = s ? [D.x[s.idx[0]], D.x[s.idx[s.idx.length - 1]]] : [D.x[0], D.x[D.n - 1]];
-  charts.forEach(u => { u.setScale('x', { min: a, max: b }); u.box.querySelector('.readout').textContent = u.box.readout(zoomStart()); });
-  document.querySelectorAll('[data-day]').forEach(el => el.classList.toggle('sel', el.dataset.day === zoomDay));
-  $('zoomnote').textContent = s ? `Plots show ${dayName(s.d, true)} only · tap it again for all 72 h` : 'Tap a day to zoom the plots';
+// one SVG plot; the 24px y-label column sits beside it in HTML so it can stay sticky while the plot scrolls
+function plot(label, h, lo, hi, body) {
+  const b = h - 22, w = D.last * W, y = v => b - (v - lo) / (hi - lo) * (b - 20), mid = (lo + hi) / 2;
+  const step = [1, 2, 3, 6].find(s => s * W >= 36) || 6;
+  let ticks = '', mids = '', text = '';
+  D.keys.forEach((k, i) => {
+    const x = i * W, hr = +k.slice(11, 13), major = hr % step === 0;
+    ticks += `M${x} ${b}v${major ? 5 : 3}`;
+    if (major && x > 8 && x < w - 8) text += `<text x="${x}" y="${b + 16}" text-anchor="middle">${k.slice(11, 13)}</text>`;
+    if (hr === 0) { mids += `M${x} 0V${b}`; if (x < w - 50) text += `<text class="day" x="${x + 5}" y="11">${dayName(k.slice(0, 10))}</text>`; }
+  });
+  const m0 = D.keys.findIndex(k => k.slice(11, 13) === '00');
+  if (m0 !== 0 && (m0 < 0 || m0 * W >= 60)) text += `<text class="day" x="4" y="11">${dayName(D.dates[0])}</text>`;
+  return `<div class="row"><div class="y">${[hi, mid, lo].map(v => `<span style="top:${y(v) - 7}px">${+v.toFixed(1)}</span>`).join('')}</div>
+    <svg role="img" aria-label="${label}" width="${w}" height="${h}">
+    <rect class="sel" x="${(D.sel - 1) * W}" y="16" width="${W}" height="${b - 16}"/>
+    <path class="grid" d="M0 ${y(lo)}H${w}M0 ${y(mid)}H${w}M0 ${y(hi)}H${w}"/><path class="ax" d="${mids}"/>
+    ${body(y, b)}<path class="ax" d="${ticks}"/>${text}</svg></div>`;
 }
 
-function panel(title, unit, isExp) {
-  const box = document.createElement('div');
-  if (isExp) box.className = 'exp';
-  box.innerHTML = `<h2>${title} <small>${unit}</small></h2><div class="readout"></div><div class="plot"></div>`;
-  $('charts').append(box);
-  return box;
+// columns per interval: filled where sources agree, outlined (inset by half the stroke) where they split
+const cols = (vals, min) => (y, b) => vals.map((v, j) => !(v >= min) ? '' : D.S.agree[j]
+  ? `<rect class="col" x="${(j - 1) * W + 1}" y="${y(v)}" width="${W - 2}" height="${b - y(v)}" rx="2"/>`
+  : `<rect class="col split" x="${(j - 1) * W + 1.75}" y="${y(v) + .75}" width="${W - 3.5}" height="${Math.max(0, b - y(v) - 1.5)}" rx="2"/>`).join('');
+const line = vals => y => `<polyline class="line" points="${vals.map((v, i) => v == null ? '' : `${i * W},${y(v)}`).join(' ')}"/>`;
+
+function drawPlots() {
+  const sc = $('scroller'), { S, T, Wd, G } = D;
+  vw = sc.clientWidth; W = Math.max(12, (vw - 24) / 24);
+  $('inner').style.cssText = `width:${24 + D.last * W}px; --vw:${vw}px`;
+  const m = Math.ceil(Math.max(...S.mm.slice(1))), top = Math.max(2, m + m % 2);
+  const vals = a => a.filter(v => v != null), ten = a => Math.max(10, Math.ceil(Math.max(...vals(a)) / 10) * 10);
+  $('p-mm').innerHTML = plot('Rain per hour in millimetres, averaged over all sources, one column per hour; filled where sources agree, outlined where they split', 138, 0, top, cols(S.mm, 0.05));
+  $('p-chance').innerHTML = plot('Chance of rain per hour in percent, one column per hour; filled where sources agree, outlined where they split', 122, 0, 100, cols(S.chance, 1e-6));
+  $('p-t').innerHTML = plot('Temperature in degrees Celsius, average of all sources', 122, Math.floor(Math.min(...vals(T)) - 1), Math.ceil(Math.max(...vals(T)) + 1), line(T));
+  $('p-w').innerHTML = plot('Wind speed in km/h, average of all sources', 122, 0, ten(Wd), line(Wd));
+  $('p-g').innerHTML = plot('Wind gusts in km/h, average of all sources', 122, 0, ten(G), line(G));
+  select(D.sel);
 }
 
-function plot(box, unit, data, series, extra = {}, yMin) {
-  const ro = box.querySelector('.readout');
-  const axis = { stroke: css('--muted'), grid: { stroke: css('--grid'), width: 1 }, ticks: { show: false } };
-  const hour = t => local(t).slice(11, 13);
-  const label = t => hour(t) === '00' ? new Date(t * 1e3).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short' }) : hour(t);
-  const marks = u => { // midnight lines; 4 Rain shading = a strip under the plot marking wet hours
-    const { ctx, bbox } = u, px = devicePixelRatio || 1;
-    ctx.save(); ctx.beginPath(); ctx.rect(bbox.left, 0, bbox.width, ctx.canvas.height); ctx.clip();
-    ctx.fillStyle = css('--muted'); ctx.globalAlpha = .6;
-    D.x.forEach(t => { if (hour(t) === '00') ctx.fillRect(Math.round(u.valToPos(t, 'x', true)), bbox.top, px, bbox.height); });
-    ctx.fillStyle = css('--median'); ctx.globalAlpha = .8;
-    if (on('shade')) D.wet.forEach((w, i) => {
-      if (!w) return;
-      const a = u.valToPos(D.x[i] - 1800, 'x', true), b = u.valToPos(D.x[i] + 1800, 'x', true);
-      ctx.fillRect(a, bbox.top + bbox.height + 2 * px, b - a, 4 * px);
-    });
-    ctx.restore();
-  };
-  const u = new uPlot({
-    width: box.clientWidth, height: 170, series: [{}, ...series], ...extra,
-    tzDate: ts => uPlot.tzDate(new Date(ts * 1e3), TZ),
-    cursor: { sync: { key: 'rainsus' }, points: { show: false } },
-    scales: { y: { range: (u, lo, hi) => yMin === 0 ? [0, unit === '%' ? 100 : Math.max(Math.ceil(hi * 1.1), 2)] : [Math.floor(lo - 1), Math.ceil(hi + 1)] } },
-    axes: [{ ...axis, size: 30, gap: 10, values: (u, ts) => ts.map(label) }, { ...axis, size: 36 }],
-    hooks: { setCursor: [u => { ro.textContent = box.readout(u.cursor.idx ?? zoomStart()); }], drawAxes: [marks] },
-  }, data, box.querySelector('.plot'));
-  u.box = box;
-  charts.push(u);
+function select(j) {
+  const { S } = D;
+  D.sel = j = Math.min(D.last, Math.max(1, j));
+  document.querySelectorAll('rect.sel').forEach(r => r.setAttribute('x', (j - 1) * W));
+  const at = stamp(j - 1);
+  $('ro').textContent = `${at}: ${mmText(S.mm[j])} mm, ${fmt(S.chance[j])}% chance, ${S.cnt[j][0]} of ${S.cnt[j][1]} sources agree`;
+  $('ro-t').textContent = `${at}: ${fmt(D.T[j - 1], 1)} °C`;
+  $('ro-w').textContent = `${at}: ${fmt(D.Wd[j - 1])} km/h`;
+  $('ro-g').textContent = `${at}: ${fmt(D.G[j - 1])} km/h`;
 }
 
-function ensemble(title, unit, rows, ims, dec, yMin, isExp, rain) {
-  const box = panel(title, unit, isExp), x = D.x;
-  const cols = columns(rows, x.length);
-  const q = p => cols.map(c => quantile(c, p));
-  const med = q(.5), lo = q(.25), hi = q(.75);
-  const n = rows.length;
-  const outlier = i => { // 5 Name the outlier: model furthest from the median this hour
-    let best = null;
-    rows.forEach((r, k) => { if (r[i] != null && med[i] != null && (!best || Math.abs(r[i] - med[i]) > Math.abs(best.d))) best = { k, d: r[i] - med[i] }; });
-    return best && Math.abs(best.d) >= (dec ? 0.5 : 1) ? ` · furthest: ${NAMES[MODELS[best.k]]} ${best.d > 0 ? '+' : ''}${best.d.toFixed(dec)}` : '';
-  };
-  box.readout = i => `${new Date(x[i] * 1e3).toLocaleString('en-GB', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ` +
-    `IMS ${fmt(ims[i], dec)} · median ${fmt(med[i], dec)} · models ${fmt(cols[i][0], dec)}–${fmt(cols[i][cols[i].length - 1], dec)} ${unit}` +
-    (on('outlier') ? outlier(i) : '');
-  // rain is an hourly total: steps for models, bars for IMS; median drawn last so the bars don't hide it
-  const paths = rain ? uPlot.paths.stepped({ align: 1 }) : undefined;
-  plot(box, unit, [x, ...rows, lo, hi, ims, med], [
-    ...rows.map(() => ({ stroke: css('--model'), width: 1, paths })),
-    { stroke: 'transparent', paths }, { stroke: 'transparent', paths },
-    rain ? { fill: css('--ims') + 'b3', stroke: 'transparent', paths: uPlot.paths.bars({ size: [0.7, 10] }) }
-         : { stroke: css('--ims'), width: 3 },
-    { stroke: css('--median'), width: 2, paths },
-  ], { bands: [{ series: [n + 2, n + 1], fill: css('--band') }] }, yMin);
-}
+$('scroller').onclick = e => {
+  const svg = e.target.closest('svg');
+  if (svg && D) select(Math.floor((e.clientX - svg.getBoundingClientRect().left) / W) + 1);
+};
+$('scroller').onkeydown = e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], sc = $('scroller');
+  if (!d || !D) return;
+  e.preventDefault(); select(D.sel + d);
+  const x = (D.sel - 1) * W; // the plot area starts after the 24px y-label column
+  if (x < sc.scrollLeft) sc.scrollLeft = x;
+  else if (x + W > sc.scrollLeft + vw - 24) sc.scrollLeft = x + W - vw + 24;
+};
+addEventListener('resize', () => { if (D && $('scroller').clientWidth !== vw) drawPlots(); });
 
-function simple(title, unit, lines, isExp, dec = 0) {
-  const box = panel(title, unit, isExp);
-  box.readout = i => lines.map(([name, v]) => `${name} ${fmt(v[i], dec)}${unit}`).join(' · ');
-  plot(box, unit, [D.x, ...lines.map(l => l[1])], lines.map(([, , stroke, width]) => ({ stroke, width })), {}, 0);
-}
-
-addEventListener('resize', () => charts.forEach(u => u.setSize({ width: u.root.parentElement.clientWidth, height: 170 })));
-init().catch(e => $('status').textContent = 'Error: ' + e.message);
+if (location.hash === '#selftest') selftest();
+else init().catch(e => $('status').textContent = 'Error: ' + e.message);
 </script>
 </body>
 </html>

@@ -5,21 +5,32 @@ Meteorological Service (IMS), so you can see when they agree and when they split
 Live at https://rainsus.roykisluk.com (Cloudflare Pages project `rainsus`, public, no login since 2026-12-01).
 
 ## Files
-- `public/index.html` — the whole app: one page, inline JS/CSS, uPlot 1.6.31 from jsdelivr. Mobile first.
+- `public/index.html` — the whole app: one page, inline JS/CSS, no libraries (plots are inline SVG). Mobile first.
+  `/#selftest` runs `selftest()` on `summarize()` and prints "selftest ok" or the failure in the status line.
 - `functions/ims/[[path]].js` — Pages Function relaying IMS JSON (IMS sends no CORS header).
   `/ims/locations` → `ims.gov.il/he/locations_info`, `/ims/<lid>` → `ims.gov.il/he/forecast_data/<lid>`. Edge cache 15 min
   (locations 1 day). Anything else → 404, so it is not an open proxy.
 
-## Page layout (2026-11-30)
-Kept for good (Roy chose): headline sentence + 3 day cards with an Agree/Split badge; plain-word day table; tap a
-card, table row or strip day to zoom all plots to that day (tap again for 72 h); the 4 original plots.
-**Trial features** (🧪 chips, all on by default, each switch remembered per browser). Roy picks which to keep; delete
-the rest from `EXP`, `render()` and the CSS under `/* experiments */`:
-1 Now (current hour) · 2 Rain strip (72 h, one cell per hour) · 3 Rain windows (list of wet spells) · 4 Rain shading
-(blue strip under every plot marks wet hours) · 5 Name the outlier (readout names the model furthest from the median) ·
-6 Agreement charts (rain agreement %, temperature spread) · 7 Gusts plot · 8 Model table (each model vs the median).
-Agree = at least 80% of the 13 models + IMS on the same side of 1 mm that day. Wet hour = ≥ 50% of models ≥ 0.2 mm,
-or IMS ≥ 0.5 mm.
+## Page layout (2026-12-07)
+Rain aggregates only. Top to bottom: header (location, locate button) · status · headline (when rain starts or
+"Raining now, until …"; "possible" when under half the sources show rain; heaviest calendar day if ≥ 1 mm) · "When it rains" card, one row per spell (tap = scroll the
+plots there) · plots card: readout, then one horizontal scroll container (about 24 h per screen) holding rain per hour
+(mm), chance of rain (%), the legend, and closed `<details>` for temperature, wind and gusts (mean of sources, plain
+line) · "About the numbers" · data credits (the IMS "not a party / no responsibility" wording is required by its terms).
+Titles, legend, summaries and the 24 px y-label column are `position: sticky; left: 0`, so they stay put while the
+plots scroll together. Tap a plot or use the arrow keys to select an hour.
+
+**Definitions** (all in `summarize()`):
+- Sources = 13 models + IMS as a 14th source where IMS has a value; IMS is never shown alone. If IMS fails, 13 sources.
+- Time: stamps t_0..t_71, t_0 = current hour. Precipitation at stamp j is the total of the hour *ending* at t_j, so
+  rain interval j = [t_(j-1), t_j], j = 1..71; stamp 0's rain (already past) is dropped. Readouts label an interval by
+  its start. IMS `rain` is **assumed** to follow the same convention (not verified). Temperature and wind are points.
+- mm = mean of the sources; chance = share of sources with ≥ 0.2 mm; agree = at least 4 in 5 sources on the same
+  side of 0.2 mm (rain or dry), drawn as a filled column; otherwise split, drawn outlined.
+- Spell = run of intervals with chance ≥ 30%, runs with gaps of ≤ 2 intervals merged. Starts at t_(a-1), ends at t_b;
+  total = sum of mm; chance = share of sources with ≥ 0.2 mm in at least one of its intervals.
+- Words from the spell total: < 1 mm drizzle, < 5 light rain, < 20 rainy, < 50 heavy rain, else very heavy rain.
+- Heaviest day: intervals count on the day they start.
 
 ## Data sources (all free, no keys)
 - **Open-Meteo** `api.open-meteo.com/v1/forecast`, called from the browser (CORS `*`, non-commercial use).
@@ -81,3 +92,11 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
   `<hash>.rainsus.pages.dev` deploy all → 200, no login. Data credits (IMS, Open-Meteo) are on the page. Repo made public after
   scrubbing this file; older commits still hold two first names, team/policy names and an env-file path (no secrets);
   Roy chose not to rewrite history.
+- **2026-12-07 — page cut to rain aggregates; uPlot replaced by inline SVG; precipitation is hour-ending.** *Symptom:*
+  the page was too busy (day cards, day table, 8 trial features, 5 ensemble plots, IMS text) to answer "will it rain,
+  when, how sure". *Root cause:* every idea was kept side by side. *Fix:* rebuilt to one headline, a spell list and
+  rain/chance column plots with temperature, wind and gusts folded away; IMS now counts as one more source. uPlot went:
+  with 71 marks per plot the design needed per-column styling (filled vs outlined), a native scroll container with
+  sticky HTML axis labels, and five plots scrolling together, which plain SVG strings do in less code than fighting a
+  canvas library. *Also fixed:* the old page treated Open-Meteo `precipitation` at stamp j as the hour starting at t_j;
+  it is the hour ending at t_j, so rain windows were named one hour late. Spells now start at t_(a-1).
