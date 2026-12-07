@@ -28,11 +28,19 @@
   #spells button { width:100%; display:flex; flex-direction:column; justify-content:center; gap:2px; min-height:56px; padding:6px 0;
     font:inherit; color:inherit; background:none; border:0; border-top:1px solid var(--line); text-align:left; cursor:pointer; }
   #spells b { font-weight:600; }
-  #plots { display:flex; flex-direction:column; gap:8px; }
+  #plots, #daily { display:flex; flex-direction:column; gap:8px; }
   .ro { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #days { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; font-variant-numeric:tabular-nums; }
+  #days button { min-width:0; padding:0 0 4px; font:inherit; font-size:12px; color:inherit; background:none; border:0; border-radius:6px;
+    display:flex; flex-direction:column; text-align:center; cursor:pointer; }
+  #days button[aria-pressed=true] { background:color-mix(in srgb, var(--text) 7%, transparent); }
+  #days b { font-weight:600; padding-top:4px; }
+  #days .muted { font-size:11px; }
+  .bar { height:88px; display:flex; align-items:flex-end; padding:0 5px; border-bottom:1px solid var(--line); }
+  .bar .sw { width:100%; border-radius:3px 3px 0 0; }
   #scroller { overflow-x:auto; overscroll-behavior-x:contain; }
   #inner { display:flex; flex-direction:column; gap:4px; }
-  #inner > .h, #inner > .legend, #inner summary, #inner details > .ro { position:sticky; left:0; width:var(--vw); box-sizing:border-box; }
+  #inner > .h, #inner summary, #inner details > .ro { position:sticky; left:0; width:var(--vw); box-sizing:border-box; }
   .unit { font-weight:400; color:var(--muted); }
   .row { display:flex; }
   .y { position:sticky; left:0; z-index:1; flex:none; width:24px; background:var(--card); font-size:10px; color:var(--muted); }
@@ -46,7 +54,7 @@
   .line { fill:none; stroke:var(--rain); stroke-width:2; }
   svg text { font-size:10px; fill:var(--muted); }
   svg text.day { font-weight:600; fill:var(--text); }
-  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--muted); padding:4px 0; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--muted); }
   .legend span { display:flex; gap:5px; align-items:center; }
   .sw { box-sizing:border-box; width:10px; height:12px; border-radius:2px; background:var(--rain); }
   .sw.split { border:1.5px solid var(--rain); background:color-mix(in srgb, var(--rain) 14%, transparent); }
@@ -69,15 +77,20 @@
   <div id="status">Loading…</div>
   <h1 id="headline"></h1>
   <div id="spells" class="card" hidden></div>
+  <div id="daily" class="card">
+    <div class="h">Next 7 days <span class="unit">mm per day</span></div>
+    <div id="ro-d" class="ro" aria-live="polite"></div>
+    <div id="days"></div>
+    <div class="legend"><span><i class="sw"></i>sources agree (4 in 5 or more)</span><span><i class="sw split"></i>sources split</span></div>
+  </div>
   <div id="plots" class="card">
     <div id="ro" class="ro" aria-live="polite"></div>
-    <div id="scroller" tabindex="0" aria-label="Forecast plots for the next 72 hours; scroll sideways, arrow keys move the selected hour">
+    <div id="scroller" tabindex="0" aria-label="Forecast plots for the next 5 days; scroll sideways, arrow keys move the selected hour">
       <div id="inner">
         <div class="h">Rain per hour <span class="unit">mm</span></div>
         <div id="p-mm"></div>
         <div class="h">Chance of rain <span class="unit">%</span></div>
         <div id="p-chance"></div>
-        <div class="legend"><span><i class="sw"></i>sources agree (4 in 5 or more)</span><span><i class="sw split"></i>sources split</span></div>
         <details><summary>Temperature <span class="unit">°C</span></summary><div id="ro-t" class="ro"></div><div id="p-t"></div></details>
         <details><summary>Wind <span class="unit">km/h</span></summary><div id="ro-w" class="ro"></div><div id="p-w"></div></details>
         <details><summary>Gusts <span class="unit">km/h</span></summary><div id="ro-g" class="ro"></div><div id="p-g"></div></details>
@@ -90,6 +103,8 @@
       Meteorological Service's own forecast for the chosen point.</p>
     <p>Rain per hour is the average of the sources. Chance of rain is the share of sources showing at least 0.2 mm in that hour.</p>
     <p>A filled column means at least 4 in 5 sources say the same thing, rain or dry. An outlined column means they are split.</p>
+    <p>The hourly plots cover the next 5 days. The daily view counts a day as rainy for a source from 1 mm, and uses only the
+      sources that cover the whole day, so the last days rest on fewer sources.</p>
     <p>A rain spell is a run of hours where at least 30% of sources show rain; short gaps are merged. Its chance is the share of
       sources with rain at some point in the spell.</p>
     <p>Words, as a rough guide to the spell's total: drizzle under 1 mm (ground barely wet), light rain 1 to 5 mm (wet streets),
@@ -136,6 +151,19 @@ function summarize(rows) {
   return { mm, chance, agree, cnt, spells };
 }
 
+// per calendar day: interval j counts on day dayOf[j] (the day it starts); a source counts only if it covers every interval
+function daily(rows, dayOf) {
+  const days = [];
+  dayOf.forEach((d, j) => { if (!j) return; const x = days.at(-1); if (x?.d === d) x.b = j; else days.push({ d, a: j, b: j }); });
+  for (const x of days) {
+    const tot = rows.map(r => r.slice(x.a, x.b + 1)).filter(p => p.every(v => v != null)).map(sum);
+    const n = tot.length, k = tot.filter(v => v >= 1).length;
+    Object.assign(x, { n, mm: n ? sum(tot) / n : null, chance: n ? 100 * k / n : null, cnt: [Math.max(k, n - k), n],
+                       agree: n > 0 && Math.max(k, n - k) / n >= 0.8 });
+  }
+  return days;
+}
+
 function selftest() {
   const bad = [], t = (c, m) => { console.assert(c, m); if (!c) bad.push(m); };
   const S = summarize([[5, 1, 1, 0, 0, 1, 0, 0, 0, 0.5], [5, 1, 1, 0, 0, 1, 0, 0, 0, null], [5, 1, 0, 0, 0, 1, 0, 0, 0, null],
@@ -146,6 +174,10 @@ function selftest() {
   t(S.spells.length === 2 && S.spells[0].a === 1 && S.spells[0].b === 5 && S.spells[1].a === 9, 'spell boundaries and gap merging');
   t(Math.abs(S.spells[0].total - 1.8) < 1e-9 && S.spells[0].chance === 80 && S.spells[1].chance === 100, 'spell total and chance');
   t(S.spells[0].word === 'Light rain' && S.spells[1].word === 'Drizzle', 'spell word');
+  const [d1, d2] = daily([[0, 1, 1, 0, 0], [0, 1, 0, 0, 0], [0, 0.5, 0, 0, 0], [0, 1, null, 0, 0]], [0, 'x', 'x', 'y', 'y']);
+  t(d1.n === 3 && d2.n === 4 && d1.a === 1 && d1.b === 2 && d2.a === 3, 'daily: a source with a null in the day is left out');
+  t(Math.abs(d1.mm - 3.5 / 3) < 1e-9 && Math.abs(d1.chance - 200 / 3) < 1e-9 && d2.chance === 0, 'daily mm and chance');
+  t(!d1.agree && d2.agree && d1.cnt.join() === '2,3', 'daily agree/split');
   $('status').textContent = bad.length ? 'selftest failed: ' + bad.join(', ') : 'selftest ok';
 }
 
@@ -172,7 +204,7 @@ async function load() {
   const loc = locations.find(l => l.lid === $('loc').value);
   $('status').textContent = 'Loading…';
   const omUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
-    `&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=${MODELS}&forecast_hours=72&timeformat=unixtime`;
+    `&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=${MODELS}&forecast_hours=169&timeformat=unixtime`;
   const [om, ims] = await Promise.all([
     fetch(omUrl).then(r => r.json()),
     fetch('/ims/' + loc.lid).then(r => r.ok ? r.json() : null).catch(() => null),
@@ -182,9 +214,12 @@ async function load() {
   // 13 models + IMS as a 14th source; a missing IMS is a row of nulls
   const rows = (v, f) => [...MODELS.map(m => keys.map((_, i) => om.hourly[`${v}_${m}`]?.[i] ?? null)),
     keys.map(k => num(ims?.data?.[k.slice(0, 10)]?.hourly?.[k.slice(11, 16)]?.[f]))];
-  const avg = rs => keys.map((_, i) => mean(rs.map(r => r[i])));
-  D = { keys, dates: [...new Set(keys.map(k => k.slice(0, 10)))], last: keys.length - 1, sel: 1,
-        S: summarize(rows('precipitation', 'rain')), T: avg(rows('temperature_2m', 'precise_temperature')),
+  // hourly side: stamps 0..120 (5 days); daily side: all 169 stamps, first 7 calendar days
+  const hk = keys.slice(0, 121), P = rows('precipitation', 'rain');
+  const avg = rs => hk.map((_, i) => mean(rs.map(r => r[i])));
+  D = { keys: hk, dates: [...new Set(keys.map(k => k.slice(0, 10)))], last: hk.length - 1, sel: 1, day: 0,
+        days: daily(P, keys.map((_, j) => j && keys[j - 1].slice(0, 10))).slice(0, 7),
+        S: summarize(P.map(r => r.slice(0, hk.length))), T: avg(rows('temperature_2m', 'precise_temperature')),
         Wd: avg(rows('wind_speed_10m', 'wind_speed')), G: avg(rows('wind_gusts_10m', 'gust_speed')) };
   render();
   $('status').textContent = ims?.data ? '' : 'IMS forecast not available right now; using the 13 models only.';
@@ -203,18 +238,22 @@ const when = i => {
   const name = D.dates.indexOf(d) === 0 && h >= 18 ? 'tonight' : lc(dayName(d));
   return `${name} ${D.keys[i].slice(11, 16)}`;
 };
-const stamp = i => new Date(D.keys[i].slice(0, 10) + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + D.keys[i].slice(11, 16);
+const wk = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' });
+const stamp = i => wk(D.keys[i].slice(0, 10)) + ' ' + D.keys[i].slice(11, 16);
+const dayLabel = i => i ? wk(D.days[i].d) : 'Today'; // never "Tomorrow" in the 7 narrow columns
+const goTo = j => { // scroll the hourly plots so interval j sits near the left edge, and select it
+  $('scroller').scrollTo({ left: (j - 2) * W, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  select(j);
+};
 
 function render() {
-  const { S, keys } = D, sp = S.spells;
+  const { S, keys, days } = D, sp = S.spells;
   const lines = [];
-  if (!sp.length) lines.push('No rain in the next 72 hours.');
+  if (!sp.length) lines.push('No rain in the next 5 days.');
   else if (sp[0].a === 1) lines.push((S.chance[1] >= 50 ? 'Raining now' : 'Rain possible now') + (sp[0].b === D.last ? '.' : `, until ${when(sp[0].b)}.`));
   else lines.push(`${sp[0].chance >= 50 ? 'Rain' : 'Possible rain'} from ${when(sp[0].a - 1)}.`);
-  const byDay = {}; // interval j counts on the day it starts
-  S.mm.forEach((v, j) => { if (j) { const d = keys[j - 1].slice(0, 10); byDay[d] = (byDay[d] || 0) + v; } });
-  const [wd, wmm] = Object.entries(byDay).reduce((b, e) => e[1] > b[1] ? e : b, ['', 0]);
-  if (wmm >= 1) lines.push(`Heaviest ${lc(dayName(wd))}, ${mmText(wmm)} mm.`);
+  const wet = days.reduce((b, x) => (x.mm ?? 0) > (b.mm ?? 0) ? x : b, days[0]);
+  if (wet.mm >= 1) lines.push(`Heaviest ${lc(dayName(wet.d))}, ${mmText(wet.mm)} mm.`);
   $('headline').textContent = lines.join('\n');
 
   $('spells').hidden = !sp.length;
@@ -223,12 +262,24 @@ function render() {
     return `<button data-i="${i}"><b>${cap(when(s.a - 1))} to ${end}</b>
       <span class="muted">${s.word}, ${mmText(s.total)} mm, ${fmt(s.chance)}% chance</span></button>`;
   }).join('');
-  $('spells').querySelectorAll('button').forEach(b => b.onclick = () => {
-    const s = sp[b.dataset.i];
-    $('scroller').scrollTo({ left: (s.a - 2) * W, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    select(s.a);
+  $('spells').querySelectorAll('button').forEach(b => b.onclick = () => goTo(sp[b.dataset.i].a));
+
+  const top = Math.max(5, ...days.map(x => x.mm ?? 0));
+  $('days').innerHTML = days.map((x, i) => `<button data-i="${i}" aria-pressed="false"><span class="bar">${x.mm >= 0.05
+      ? `<i class="sw${x.agree ? '' : ' split'}" style="height:${88 * x.mm / top}px"></i>` : ''}</span>
+    <b>${dayLabel(i)}</b><span>${x.n ? mmText(x.mm) + ' mm' : '–'}</span><span class="muted">${x.n ? fmt(x.chance) + '%' : '–'}</span></button>`).join('');
+  $('days').querySelectorAll('button').forEach(b => b.onclick = () => {
+    selectDay(+b.dataset.i);
+    if (days[b.dataset.i].a <= D.last) goTo(days[b.dataset.i].a);
   });
+  selectDay(D.day);
   drawPlots();
+}
+
+function selectDay(i) {
+  const x = D.days[D.day = i];
+  $('days').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('ro-d').textContent = `${dayLabel(i)}: ` + (x.n ? `${mmText(x.mm)} mm, ${fmt(x.chance)}% chance, ${x.cnt[0]} of ${x.n} sources agree` : 'no source covers this day');
 }
 
 // one SVG plot; the 24px y-label column sits beside it in HTML so it can stay sticky while the plot scrolls
