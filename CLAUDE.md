@@ -233,3 +233,26 @@ in short below). Later tasks add their commands here.
   a jump is `ScrollViewReader.scrollTo` on clear markers W apart, which scrolled only the sideways view. One
   `press(forDuration:thenDragTo:withVelocity:...)` took about two seconds. The Release build cannot run the `-demo`
   tests (Debug only), so the sideways drags were run in Debug and Release was only built.
+- **2026-12-14 — the review's fixes (M1, M2, M3, M5, L1 to L6).** *M1:* the app showed a forecast days old under a
+  plain headline, cut down to what was left of it. *Fix:* `current(_:at:)` applies the widget's 24-hour limit on the
+  screen too ("No fresh forecast", "since Mon 18:05"). *M3:* a failed fetch set no wait, and two widgets of one place
+  fetched twice. *Fix:* a failure is dated in `<id>.failed` (holding why) and nothing is asked within `Source.wait` of
+  the last request, answered or failed: **15 minutes**, the same as after a success, because a shorter wait lets a
+  copy ask 60 / wait times an hour during an outage, over the design's four. Its cost: after a failure, a pull or
+  "Try again" does nothing for 15 minutes. Loads of one place at the same moment share one fetch (an actor keyed by
+  the file path, since `Source` is rebuilt for every load). *Worst case after the fix,* per source, per place, per
+  hour: the app 4, the widgets 4 whatever their number K (they share the extension's cache folder, and one fetch when
+  they load together in one process; extensions in separate processes were not seen and not tested), so **8 for the
+  phone**. The design's "one phone asks IMS at most four times an hour per place" holds for each copy, not for the
+  phone: app and widget keep separate caches (no App Group). *L3:* "No connection." only for a connection error
+  (not connected, connection lost, data not allowed, roaming off, host or DNS not found); a timeout, a status but 200
+  or a 200 without data gives the page's own "Open-Meteo error: no data." *L4:* a failed location fix says
+  "Location: not found." *M5:* the lock widget's one-line headline lost its hour on the long forms. A first try,
+  `lineLimit(2)` plus `layoutPriority(1)` on the headline, wrapped it at full size and pushed the widget past its
+  72 points. *Fix:* `lineLimit(2)` on the headline and `layoutPriority(1)` on the lines under it, so the headline
+  shrinks into what they leave. *L1:* the app's drop of a last day the forecast does not finish now fires only when
+  hours were cut (`time[0] > fetched`); a whole forecast across the autumn clock change keeps 7 days, as on the page.
+  *L5:* a widget left on a simulator fetches when the app is installed for a test run. *Fix:* `AppTests` and
+  `WidgetTests` run on a simulator that has never had the widget, and `HomeScreenTests` and the widget screenshots on
+  the one that has it. Whether one has it: the widget's bundle ID appears in its `SpringBoard/IconState.plist` (home)
+  or in a PosterKit `complicationLayout.plist` (lock screen).

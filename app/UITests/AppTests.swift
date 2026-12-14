@@ -2,6 +2,7 @@ import XCTest
 
 /// The app's screen on the bundled sample (launch argument -demo, no network): the page's words for it, the taps, the
 /// place picker. The expected words are the page's own, from the sample's expected.json.
+/// Run on a simulator that has never had the widget: a widget there fetches when the app is installed (CLAUDE.md).
 final class AppTests: XCTestCase {
   struct Expected: Decodable {
     struct Text: Decodable { let headline: String; let spells, days, dayReadouts: [String]; let hourReadouts: [[String]] }

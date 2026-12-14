@@ -2,6 +2,7 @@ import XCTest
 
 /// The widget's views in the app's gallery (launch argument -widgets), on the sample: the words are the page's own,
 /// read from the sample's expected.json.
+/// Run on a simulator that has never had the widget: a widget there fetches when the app is installed (CLAUDE.md).
 final class WidgetTests: XCTestCase {
   func testGallery() throws {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
