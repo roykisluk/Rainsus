@@ -10,6 +10,10 @@ Live at https://rainsus.roykisluk.com (Cloudflare Pages project `rainsus`, publi
 - `functions/ims/[[path]].js` — Pages Function relaying IMS JSON (IMS sends no CORS header).
   `/ims/locations` → `ims.gov.il/he/locations_info`, `/ims/<lid>` → `ims.gov.il/he/forecast_data/<lid>`. Edge cache 15 min
   (locations 1 day). Anything else → 404, so it is not an open proxy.
+- `app/` — the iPhone app and its widget (in progress, see "App"). `app/RainsusCore` is the Swift package with everything
+  that is not a view; `Sources/RainsusCore/Data/places.json` holds the 175 IMS points.
+- `tools/` — `clean-check.sh` and `pre-push` (see "Git"); `record.sh` records the places and a forecast.
+- `docs/plans/` — the app's design and its implementation plan (2026-12-14).
 
 ## Page layout (2026-12-07)
 Rain aggregates only. Top to bottom: header (location, locate button) · status · headline (when rain starts or
@@ -64,6 +68,28 @@ which scaffolds files into the cwd.
 **Public** repo `roykisluk/Rainsus` (since 2026-12-01), commit to `main`, push with `git sync`. No branches or PRs.
 Nothing personal goes in: no names of other people, token or env-file paths, account/team/policy names. Those live in
 `~/CONTAINER_NOTES.md` (private).
+`tools/clean-check.sh` must pass before every commit (run it after `git add`: it reads tracked files; it exits 0 for a
+path that does not exist). It checks every tracked file and the history after the commit that replaced the first name
+(`base` in the script): older commits hold names the person chose on 2026-12-01 not to rewrite. The hook is
+`tools/pre-push` (`ln -s ../../tools/pre-push .git/hooks/pre-push`); not installed yet, because three lines of this file
+name the site's address and the repository, which the check flags until the private allow-list names them.
+
+## App
+An iPhone app with a home-screen and lock-screen widget, beside the site in this repository. Read
+`docs/plans/2026-12-14-app-design.md`, then `docs/plans/2026-12-14-app-plan.md` (its "Global constraints" are the rules,
+in short below). Later tasks add their commands here.
+- Nothing personal in a file or a commit message: no names (write "the person"), e-mail addresses, home paths, team ID,
+  bundle IDs, device names or IDs. The site's address goes into no new file. Private values live in the git-ignored
+  `app/Local.xcconfig` and under `~/.config/rainsus/`.
+- Recorded weather responses are public data and may be committed; nothing else from the person's devices.
+- The site does not change for the app: nothing under `public/` or `functions/` is edited, nothing deployed.
+- No Swift package from outside; no App Group, no other entitlement.
+- Tests call neither Open-Meteo nor IMS (recordings or a stub), except `tools/record.sh` and `HomeScreenTests`.
+- Build folder `app/build.noindex` (Spotlight skips it). Xcode's toolchain:
+  `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. `swift test` under `timeout 600`, UI tests under
+  `timeout 900`, in an iPhone simulator only; a timeout is a failure. Run `xcodegen -s app/project.yml` after adding a file.
+- Never uninstall the app from the iPhone (its widgets go with it): install over it. The team ID is never printed.
+- Swift: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer timeout 600 swift test --package-path app/RainsusCore`
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row
@@ -113,3 +139,19 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
   ECMWF IFS (both) 345, ECMWF AIFS 351, GFS and NOAA AIGFS 375; IMS hourly rain reaches about 6 days. Sources with data
   (counting IMS): 14 to +93 h, 10 at +120 h, 8 at +168 h. *Fix:* hourly plots and spells stop at 120 h; days 1–7 get
   daily totals from only the sources that cover the whole day, with the source count in the readout.
+- **2026-12-14 — the clean check on this repository.** *Symptom:* Carrel's clean check flagged a first name (5 lines of
+  this file after the 12-07 commits), the site's address and the repository's owner/name (3 lines), and older commits.
+  *Fix:* the first name became "the person" (one commit); the history is checked only after that commit; the
+  address and owner/name stay, and are flagged until the private allow-list names them, so the hook waits.
+- **2026-12-14 — IMS answers any User-Agent.** From the Mac, `curl`'s own, a browser's and an app's all got 200, and a
+  widget extension in the simulator fetched it with `URLSession`'s default. The 11-30 note above ("needs a browser
+  User-Agent") no longer holds there; a phone on mobile data is not checked yet.
+- **2026-12-14 — a Swift package folder named `Resources` breaks signing.** *Symptom:* copied into the bundle with
+  `.copy("Resources")`, the app failed to sign ("bundle format unrecognized, invalid, or unsuitable"). *Fix:* the
+  package's data folder is `Data`.
+- **2026-12-14 — the app plan was written against a page three commits old.** *Symptom:* the plan's
+  `page-answers.mjs` gave the plan's headline on the page of 12-01 and stopped on today's (`location is not defined`;
+  `D.days`, `D.windows`, `quantile` and `columns` are gone). *Root cause:* the planning checkout had not pulled the 12-07
+  rewrite (mean of 14 sources, spells, 120 h hourly and 7 days, no uPlot); the design and plan port the old page, and
+  the recording given for the sample has the old page's 72 hours. *Fix:* pending the person's choice of which page the
+  app ports. Task 1's Steps 5 to 7 and the sample wait; Task 2's port spec must be redone if it is today's page.
