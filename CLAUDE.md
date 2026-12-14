@@ -212,7 +212,8 @@ in short below). Later tasks add their commands here.
   the bars, as on the page, plus 56 scaled with the caption text for its lines.
 - **2026-12-14 — the widget (app plan, Task 5): what the home-screen test must not match, and the lock screen.**
   *Symptom avoided:* a wait for a static text beginning with "Rain" passes with any widget at all: the app's icon and
-  the name under the widget both say "Rainsus". *Fix:* `HomeScreenTests` waits for the widget's own phrases ("Rain
+  the name under the widget both say "Rainsus". *Root cause:* Springboard exposes the app icon's name and the name
+  label under a widget as static texts beside the widget's own. *Fix:* `HomeScreenTests` waits for the widget's own phrases ("Rain
   from", "Raining now", "Rain possible", "Possible rain", "No rain", "No fresh") with `CONTAINS`, plus the place's
   name. Task 6's screen shows the place as a button, so the test's first check looks for any element whose label holds
   the name. *Found working:* XCUITest can put the lock-screen widget on the simulator: the private `pressLockButton`
