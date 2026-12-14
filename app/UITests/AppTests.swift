@@ -4,13 +4,16 @@ import XCTest
 /// place picker. The expected words are the page's own, from the sample's expected.json.
 final class AppTests: XCTestCase {
   struct Expected: Decodable {
-    struct Text: Decodable { let headline: String; let spells, days, dayReadouts: [String] }
+    struct Text: Decodable { let headline: String; let spells, days, dayReadouts: [String]; let hourReadouts: [[String]] }
+    struct Spell: Decodable { let a: Int }
+    let last: Int
+    let spells: [Spell]
     let text: Text
   }
-  static let expected: Expected.Text = {
+  static let expected: Expected = {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("../RainsusCore/Tests/RainsusCoreTests/Fixtures/sample/expected.json")
-    return try! JSONDecoder().decode(Expected.self, from: Data(contentsOf: url)).text
+    return try! JSONDecoder().decode(Expected.self, from: Data(contentsOf: url))
   }()
   let home = "תל-אביב, חוף"  // Places.home; the UI tests do not link RainsusCore
 
@@ -28,7 +31,7 @@ final class AppTests: XCTestCase {
   }
 
   func testScreen() {
-    let app = launch(), e = Self.expected
+    let app = launch(), e = Self.expected.text
     for line in e.headline.split(separator: "\n").map(String.init) {
       XCTAssertTrue(app.staticTexts[line].waitForExistence(timeout: 10), "headline line \(line)")
     }
@@ -87,5 +90,68 @@ final class AppTests: XCTestCase {
     expectation(for: moved, evaluatedWith: place)
     waitForExpectations(timeout: 15)
     print("NEAREST \(place.label)")
+  }
+
+  /// The plots: the readout, a tap by position, the folded plots, a tap on a spell. In this order, so that the plots
+  /// have not scrolled before the tap by position.
+  func testPlots() {
+    let app = launch(), e = Self.expected, t = e.text
+    XCTAssertTrue(app.staticTexts["Rain per hour"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Chance of rain"].exists)
+    let readout = app.staticTexts["hour-readout"]
+    XCTAssertEqual(readout.label, t.hourReadouts[0][0])
+    let rain = app.descendants(matching: .any)["plot-rain"]
+    let screen = app.windows.firstMatch.frame
+    app.swipeUp()  // both plots on the screen: a tap by position does not scroll it
+    let w = rain.frame.width / CGFloat(e.last)
+    print("PLOT \(rain.frame) W \(w)")
+    rain.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 2.5 * w, dy: rain.frame.height / 2)).tap()
+    XCTAssertEqual(readout.label, t.hourReadouts[2][0])
+    shot("plots-rain")
+
+    folded(app, "Temperature").tap()
+    XCTAssertEqual(app.staticTexts["readout-t"].label, t.hourReadouts[2][1])
+
+    guard let a = e.spells.first?.a else { return }
+    app.buttons["spell-0"].tap()
+    XCTAssertEqual(readout.label, t.hourReadouts[a - 1][0])
+    sleep(1)  // the scroll's animation
+    XCTAssertLessThan(rain.frame.minX, screen.minX, "the plots did not scroll to the spell")
+    app.swipeUp()
+    shot("plots-spell")
+    // the titles stay put while the plots scroll, and still answer a tap
+    folded(app, "Wind").tap()
+    XCTAssertEqual(app.staticTexts["readout-w"].label, t.hourReadouts[a - 1][2])
+    folded(app, "Gusts").tap()
+    XCTAssertEqual(app.staticTexts["readout-g"].label, t.hourReadouts[a - 1][3])
+    app.swipeUp()
+    shot("plots-folded-open")
+  }
+
+  /// A folded plot's title, a button.
+  func folded(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+  }
+
+  /// At least two seconds (and four) of sideways drags across the plots, then a tap: the screen still answers.
+  func testSwipe() {
+    let app = launch(), t = Self.expected.text
+    let rain = app.descendants(matching: .any)["plot-rain"]
+    XCTAssertTrue(rain.waitForExistence(timeout: 10))
+    let screen = app.windows.firstMatch.frame
+    if rain.frame.maxY > screen.maxY - 40 { app.swipeUp() }
+    let y = rain.frame.midY, origin = app.coordinate(withNormalizedOffset: .zero)
+    let left = origin.withOffset(CGVector(dx: 60, dy: y)), right = origin.withOffset(CGVector(dx: screen.width - 60, dy: y))
+    let end = Date().addingTimeInterval(2)
+    var n = 0
+    while n < 4 || Date() < end {
+      let (a, b) = n % 2 == 0 ? (right, left) : (left, right)
+      a.press(forDuration: 0.01, thenDragTo: b, withVelocity: .fast, thenHoldForDuration: 0)
+      n += 1
+    }
+    print("SWIPES \(n)")
+    let readout = app.staticTexts["hour-readout"]
+    origin.withOffset(CGVector(dx: screen.midX, dy: y)).tap()
+    XCTAssertNotEqual(readout.label, t.hourReadouts[0][0], "a tap after the drags did not select an hour")
   }
 }

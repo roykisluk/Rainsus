@@ -99,7 +99,7 @@ public struct Summary: Sendable {
   /// "", or the page's line when IMS did not answer
   public let status: String
   /// the keys of stamps 0...last
-  let keys: [String]
+  public let keys: [String]
   /// the distinct dates of all stamps, in order
   let dates: [String]
 
@@ -120,7 +120,7 @@ public struct Summary: Sendable {
     status = f.hasIMS ? "" : "IMS forecast not available right now; using the 13 models only."
   }
 
-  func dayName(_ d: some StringProtocol) -> String {
+  public func dayName(_ d: some StringProtocol) -> String {
     let i = dates.firstIndex(of: String(d.prefix(10)))
     return i == 0 ? "Today" : i == 1 ? "Tomorrow" : weekday(d)
   }
