@@ -2,7 +2,7 @@ import Foundation
 
 /// Fetches a place's forecast from Open-Meteo and IMS, keeping the last answers as files in `directory`
 /// (`<id>.open-meteo.json`, `<id>.ims.json`; a file's date is when it was fetched). Asks at most once in 15 minutes,
-/// whether the last fetch worked or failed (`<id>.failed`, dated when it failed).
+/// whether the last fetch worked or failed (`<id>.failed`, dated when it failed, holding why).
 public struct Source: Sendable {
   let directory: URL
   let session: URLSession
@@ -16,6 +16,12 @@ public struct Source: Sendable {
   public func load(_ place: Place, now: Date = Date()) async -> Forecast? {
     await Self.running.join(directory.appendingPathComponent(place.id).path) { await fetch(place, now: now) }
   }
+  /// Why the place's last fetch failed: "No connection." for a connection error, else the page's "Open-Meteo error:
+  /// no data."; nil after a fetch that worked.
+  public func failure(_ place: Place) -> String? {
+    try? String(contentsOf: directory.appendingPathComponent("\(place.id).failed"), encoding: .utf8)
+  }
+
   static let running = Running()
   actor Running {
     var tasks: [String: Task<Forecast?, Never>] = [:]
@@ -50,14 +56,15 @@ public struct Source: Sendable {
     async let imsData = get(URL(string: "https://ims.gov.il/he/forecast_data/\(place.id)")!)
     let (om, ims) = await (omData, imsData)
     try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
-    guard let om, let f = try? Forecast(openMeteo: om, ims: ims, fetched: now) else {
-      if (try? Data().write(to: failedFile)) != nil { try? fm.setAttributes([.modificationDate: now], ofItemAtPath: failedFile.path) }
+    guard let data = om.data, let f = try? Forecast(openMeteo: data, ims: ims.data, fetched: now) else {
+      let why = om.offline ? "No connection." : "Open-Meteo error: no data."
+      if (try? Data(why.utf8).write(to: failedFile)) != nil { try? fm.setAttributes([.modificationDate: now], ofItemAtPath: failedFile.path) }
       return old
     }
     try? fm.removeItem(at: failedFile)
 
     // 13 models only rather than a mix of ages: an IMS answer that failed removes the old one
-    for (data, file) in [(om, omFile), (ims, imsFile)] {
+    for (data, file) in [(om.data, omFile), (ims.data, imsFile)] {
       if let data, (try? data.write(to: file, options: .atomic)) != nil {
         try? fm.setAttributes([.modificationDate: now], ofItemAtPath: file.path)
       } else { try? fm.removeItem(at: file) }
@@ -65,10 +72,14 @@ public struct Source: Sendable {
     return f
   }
 
-  /// The body of a 200 answer, else nil.
-  func get(_ url: URL) async -> Data? {
-    guard let (data, response) = try? await session.data(for: URLRequest(url: url, timeoutInterval: 15)),
-          let code = (response as? HTTPURLResponse)?.statusCode, code == 200 else { return nil }
-    return data
+  /// The body of a 200 answer, else nil; offline when the request failed for want of a connection.
+  func get(_ url: URL) async -> (data: Data?, offline: Bool) {
+    do {
+      let (data, response) = try await session.data(for: URLRequest(url: url, timeoutInterval: 15))
+      return ((response as? HTTPURLResponse)?.statusCode == 200 ? data : nil, false)
+    } catch let e as URLError {
+      return (nil, [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff,
+                    .cannotFindHost, .dnsLookupFailed].contains(e.code))
+    } catch { return (nil, false) }
   }
 }

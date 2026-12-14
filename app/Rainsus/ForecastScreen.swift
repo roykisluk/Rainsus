@@ -49,13 +49,13 @@ struct ForecastScreen: View {
     VStack(alignment: .leading, spacing: 4) {
       if let f = model.forecast, model.summary == nil {  // 24 hours old or more: the widget's words
         NoForecast(fetched: f.fetched)
-        if model.offline { Text("No connection.") }
+        if let p = model.problem { Text(p) }
       } else if let f = model.forecast {
-        Text(model.offline ? "No connection. Showing the forecast of \(clock(f.fetched, weekday: true))."
-                           : "Updated \(clock(f.fetched))")
+        Text(model.problem.map { "\($0) Showing the forecast of \(clock(f.fetched, weekday: true))." }
+             ?? "Updated \(clock(f.fetched))")
         if let s = model.summary, !s.status.isEmpty { Text(s.status) }
-      } else if model.offline {
-        Text("No connection.")
+      } else if let p = model.problem {
+        Text(p)
         Button("Try again") { Task { await model.load() } }
       } else {
         Text("Loading…")

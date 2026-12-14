@@ -31,8 +31,8 @@ import RainsusCore
   var hour = 1
   /// an interval the plots should scroll to (a tap on a spell or a day); the plots clear it
   var jump: Int?
-  /// the last load got no fresh forecast: none at all, or one more than 16 minutes old
-  private(set) var offline = false
+  /// why the last load got no fresh forecast (none at all, or one more than 16 minutes old): Source.failure's words
+  private(set) var problem: String?
   private var loading: String?
 
   init() {
@@ -50,10 +50,12 @@ import RainsusCore
     loading = p.id
     defer { if loading == p.id { loading = nil } }
     let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    let f = await Source(directory: caches).load(p, now: start)
+    let source = Source(directory: caches)
+    let f = await source.load(p, now: start)
     guard place == p else { return }
     forecast = f
-    offline = f.map { now.timeIntervalSince($0.fetched) > 16 * 60 } ?? true
+    problem = f.map { now.timeIntervalSince($0.fetched) > 16 * 60 } == false ? nil
+      : source.failure(p) ?? "Open-Meteo error: no data."
     if let f, f.fetched == start { WidgetCenter.shared.reloadAllTimelines() }
   }
 }

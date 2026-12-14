@@ -6,13 +6,14 @@ final class Stub: URLProtocol {
   static let lock = NSLock()
   static var answer: (URL) -> (Int, Data)? = { _ in nil }
   static var asked: [String] = []
+  static var error = URLError.Code.notConnectedToInternet
   override class func canInit(with request: URLRequest) -> Bool { true }
   override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
   override func stopLoading() {}
   override func startLoading() {
     let url = request.url!
     let a = Stub.lock.withLock { Stub.asked.append(url.absoluteString); return Stub.answer(url) }
-    guard let (code, data) = a else { return client!.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)) }
+    guard let (code, data) = a else { return client!.urlProtocol(self, didFailWithError: URLError(Stub.error)) }
     client!.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)!,
                         cacheStoragePolicy: .notAllowed)
     client!.urlProtocol(self, didLoad: data)
@@ -44,6 +45,7 @@ final class SourceTests: XCTestCase {
     let (om, ims) = (om, ims)
     Stub.lock.withLock {
       Stub.asked = []
+      Stub.error = .notConnectedToInternet
       Stub.answer = { url in
         let code = url.host == "api.open-meteo.com" ? omCode : imsCode
         return code.map { ($0, $0 == 200 ? (url.host == "api.open-meteo.com" ? om : ims) : Data("error".utf8)) }
@@ -125,6 +127,27 @@ final class SourceTests: XCTestCase {
     XCTAssertNotNil(f)
     XCTAssertNotNil(g)
     XCTAssertEqual(asked.count, 2)
+  }
+
+  /// Why the last fetch failed, in the screen's words: "No connection." for a connection error only, else the page's.
+  func testFailureWords() async {
+    let t0 = Date()
+    func fail(_ om: (Int, Data)?, _ error: URLError.Code, at k: Double) async -> String? {
+      Stub.lock.withLock { Stub.error = error; Stub.answer = { $0.host == "api.open-meteo.com" ? om : nil } }
+      _ = await source.load(place, now: t0.addingTimeInterval(k * 15 * 60))
+      return source.failure(place)
+    }
+    let offline = await fail(nil, .notConnectedToInternet, at: 0)
+    XCTAssertEqual(offline, "No connection.")
+    let timeout = await fail(nil, .timedOut, at: 1)
+    XCTAssertEqual(timeout, "Open-Meteo error: no data.")
+    let refused = await fail((503, Data("error".utf8)), .notConnectedToInternet, at: 2)
+    XCTAssertEqual(refused, "Open-Meteo error: no data.")
+    let empty = await fail((200, Data("{}".utf8)), .notConnectedToInternet, at: 3)
+    XCTAssertEqual(empty, "Open-Meteo error: no data.")
+    answer(om: 200, ims: 200)
+    _ = await source.load(place, now: t0.addingTimeInterval(4 * 15 * 60))
+    XCTAssertNil(source.failure(place))
   }
 
   func testNothingCached() async {
