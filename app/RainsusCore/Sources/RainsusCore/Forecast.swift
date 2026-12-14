@@ -97,11 +97,20 @@ extension Forecast {
   }
 }
 
+/// A forecast this old or older is not shown, by the widget or the app: "No fresh forecast" and the time of it.
+let freshFor: TimeInterval = 86400
+
+/// What the app shows at `date`: the forecast cut to that hour, or nil once it is 24 hours old (the widget's rule).
+public func current(_ f: Forecast?, at date: Date) -> Summary? {
+  guard let f, date.timeIntervalSince(f.fetched) < freshFor else { return nil }
+  return Summary(f.now(date))
+}
+
 /// The widget's timeline: the forecast as it stands now, then one entry at each full hour until it is 24 hours old,
 /// then nil ("no fresh forecast"). A missing forecast, or one 24 hours old or more, gives one nil entry.
 public func entries(_ f: Forecast?, now: Date) -> [(date: Date, summary: Summary?)] {
-  guard let f, now.timeIntervalSince(f.fetched) < 86400 else { return [(now, nil)] }
-  let end = f.fetched.addingTimeInterval(86400)
+  guard let f, now.timeIntervalSince(f.fetched) < freshFor else { return [(now, nil)] }
+  let end = f.fetched.addingTimeInterval(freshFor)
   var out: [(date: Date, summary: Summary?)] = [(now, Summary(f.now(now)))]
   var t = Date(timeIntervalSince1970: (now.timeIntervalSince1970 / 3600).rounded(.down) * 3600 + 3600)
   while t < end { out.append((t, Summary(f.now(t)))); t += 3600 }

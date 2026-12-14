@@ -69,6 +69,16 @@ final class ForecastTests: XCTestCase {
     XCTAssertEqual(Summary(f).days.count, 7)
   }
 
+  /// The app's screen: the forecast cut to the hour until it is 24 hours old, as on the widget, then nothing.
+  func testCurrent() {
+    let f = Forecast.sample
+    XCTAssertEqual(current(f, at: f.fetched.addingTimeInterval(5000))?.headline, Summary(f.from(1)).headline)
+    XCTAssertEqual(current(f, at: f.fetched.addingTimeInterval(86399))?.last, 120)
+    XCTAssertNil(current(f, at: f.fetched.addingTimeInterval(86400)))
+    XCTAssertNil(current(f, at: f.fetched.addingTimeInterval(100 * 3600)))  // the review's case: 68 hours, "No rain"
+    XCTAssertNil(current(nil, at: f.fetched))
+  }
+
   func testEntries() {
     let f = Forecast.sample, now = f.fetched.addingTimeInterval(1234), end = f.fetched.addingTimeInterval(86400)
     let e = entries(f, now: now)

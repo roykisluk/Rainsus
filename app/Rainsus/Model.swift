@@ -20,7 +20,7 @@ import RainsusCore
   }
   var forecast: Forecast? {
     didSet {
-      summary = forecast.map { Summary($0.now(now)) }.flatMap { $0.last >= 1 ? $0 : nil }
+      summary = current(forecast, at: now).flatMap { $0.last >= 1 ? $0 : nil }
       if let s = summary { day = max(0, min(day, s.days.count - 1)); hour = min(max(hour, 1), s.last) }
     }
   }

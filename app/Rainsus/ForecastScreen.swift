@@ -52,7 +52,10 @@ struct ForecastScreen: View {
 
   @ViewBuilder var status: some View {
     VStack(alignment: .leading, spacing: 4) {
-      if let f = model.forecast {
+      if let f = model.forecast, model.summary == nil {  // 24 hours old or more: the widget's words
+        NoForecast(fetched: f.fetched)
+        if model.offline { Text("No connection.") }
+      } else if let f = model.forecast {
         Text(model.offline ? "No connection. Showing the forecast of \(Self.dayTime.string(from: f.fetched))."
                            : "Updated \(Self.time.string(from: f.fetched))")
         if let s = model.summary, !s.status.isEmpty { Text(s.status) }
