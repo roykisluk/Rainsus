@@ -8,7 +8,9 @@ final class HomeScreenTests: XCTestCase {
   func testWidgetOnHomeScreen() {
     let app = XCUIApplication()
     app.launch()
-    XCTAssertTrue(app.staticTexts[home].waitForExistence(timeout: 10))
+    // the app's screen shows the place as a button's label
+    XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", home)).firstMatch
+      .waitForExistence(timeout: 10))
     let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     XCUIDevice.shared.press(.home)
     sleep(2)
