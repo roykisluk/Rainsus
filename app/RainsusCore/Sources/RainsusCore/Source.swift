@@ -37,10 +37,10 @@ public struct Source: Sendable {
     return f
   }
 
-  /// The body of a 2xx answer (the page's `r.ok`), else nil.
+  /// The body of a 200 answer, else nil.
   func get(_ url: URL) async -> Data? {
     guard let (data, response) = try? await session.data(for: URLRequest(url: url, timeoutInterval: 15)),
-          let code = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(code) else { return nil }
+          let code = (response as? HTTPURLResponse)?.statusCode, code == 200 else { return nil }
     return data
   }
 }
