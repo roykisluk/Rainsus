@@ -1,15 +1,6 @@
 import SwiftUI
 import RainsusCore
 
-/// "18:05", or "Mon 18:05" with the weekday: in Israel's time, as the forecast's own words are.
-func clock(_ date: Date, weekday: Bool = false) -> String {
-  let f = DateFormatter()
-  f.locale = Locale(identifier: "en_US_POSIX")
-  f.timeZone = TimeZone(identifier: "Asia/Jerusalem")
-  f.dateFormat = weekday ? "EEE HH:mm" : "HH:mm"
-  return f.string(from: date)
-}
-
 /// A column a day: a bar standing on a hairline, filled where the sources agree, outlined where they split; under it
 /// the label and the millimetres (and the chance, unless compact). Used by the medium widget and the app.
 struct DayColumns: View {
@@ -57,11 +48,12 @@ struct DayColumns: View {
 struct TopRow: View {
   let place: Place
   let fetched: Date?
+  let now: Date
   var body: some View {
     HStack {
       Text(place.name).lineLimit(1).minimumScaleFactor(0.7)
       Spacer(minLength: 4)
-      if let fetched { Text(clock(fetched)) }
+      if let fetched { Text(clock(fetched, at: now)) }
     }
     .font(.caption)
     .foregroundStyle(.secondary)
@@ -83,9 +75,10 @@ struct SmallWidget: View {
   let place: Place
   let summary: Summary?
   let fetched: Date?
+  let now: Date
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      TopRow(place: place, fetched: fetched)
+      TopRow(place: place, fetched: fetched, now: now)
       if let summary {
         Text(summary.headline[0]).font(.title3.weight(.semibold)).lineLimit(3).minimumScaleFactor(0.7)
         if let s = summary.hourly.spells.first {
@@ -104,9 +97,10 @@ struct MediumWidget: View {
   let place: Place
   let summary: Summary?
   let fetched: Date?
+  let now: Date
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
-      TopRow(place: place, fetched: fetched)
+      TopRow(place: place, fetched: fetched, now: now)
       if let summary {
         Text(summary.headline.joined(separator: " ")).font(.subheadline.weight(.semibold)).lineLimit(2)
         DayColumns(summary, compact: true)
@@ -152,10 +146,10 @@ struct WidgetGallery: View {
   var body: some View {
     ScrollView {
       VStack(spacing: 16) {
-        frame(158, 158) { SmallWidget(place: place, summary: summary, fetched: fetched) }
-        frame(338, 158) { MediumWidget(place: place, summary: summary, fetched: fetched) }
+        frame(158, 158) { SmallWidget(place: place, summary: summary, fetched: fetched, now: fetched) }
+        frame(338, 158) { MediumWidget(place: place, summary: summary, fetched: fetched, now: fetched) }
         frame(160, 72, padding: 0) { LockWidget(summary: summary, fetched: fetched) }
-        frame(158, 158) { SmallWidget(place: place, summary: nil, fetched: fetched) }
+        frame(158, 158) { SmallWidget(place: place, summary: nil, fetched: fetched, now: fetched) }
       }
       .padding()
     }

@@ -48,9 +48,9 @@ struct EntryView: View {
   let e: Entry
   var body: some View {
     switch family {
-    case .systemMedium: MediumWidget(place: e.place, summary: e.summary, fetched: e.fetched)
+    case .systemMedium: MediumWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date)
     case .accessoryRectangular: LockWidget(summary: e.summary, fetched: e.fetched)
-    default: SmallWidget(place: e.place, summary: e.summary, fetched: e.fetched)
+    default: SmallWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date)
     }
   }
 }

@@ -79,6 +79,15 @@ final class ForecastTests: XCTestCase {
     XCTAssertNil(current(nil, at: f.fetched))
   }
 
+  /// The widget's time of the fetch carries its weekday when it is not today, in Israel's calendar.
+  func testClockAt() {
+    let t = Forecast.sample.fetched, late = t.addingTimeInterval(5.5 * 3600)  // Mon 18:00 and Mon 23:30 in Israel
+    XCTAssertEqual(Forecast.sample.keys[0], "2026-12-14 18:00")
+    XCTAssertEqual(clock(t, at: late), "18:00")
+    XCTAssertEqual(clock(t, at: t.addingTimeInterval(23.5 * 3600)), "Mon 18:00")
+    XCTAssertEqual(clock(late, at: late.addingTimeInterval(40 * 60)), "Mon 23:30")  // 00:10 in Israel, the same day in UTC
+  }
+
   func testEntries() {
     let f = Forecast.sample, now = f.fetched.addingTimeInterval(1234), end = f.fetched.addingTimeInterval(86400)
     let e = entries(f, now: now)

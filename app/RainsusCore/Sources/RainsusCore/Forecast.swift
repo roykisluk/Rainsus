@@ -17,6 +17,17 @@ func localKey(_ t: Int) -> String {
   return String(format: "%04d-%02d-%02d %02d:%02d", c.year!, c.month!, c.day!, c.hour!, c.minute!)
 }
 
+/// "18:05", or "Mon 18:05" with the weekday: in Israel's time, as the forecast's own words are.
+public func clock(_ date: Date, weekday: Bool = false) -> String {
+  let f = DateFormatter()
+  f.locale = Locale(identifier: "en_US_POSIX")
+  f.timeZone = jerusalem.timeZone
+  f.dateFormat = weekday ? "EEE HH:mm" : "HH:mm"
+  return f.string(from: date)
+}
+/// The widget's time of a fetch at `now`: "18:05" the same day in Israel, else "Mon 18:05".
+public func clock(_ date: Date, at now: Date) -> String { clock(date, weekday: !jerusalem.isDate(date, inSameDayAs: now)) }
+
 /// The page's num() for an IMS value. A string JavaScript cannot read is NaN there, which every sum turns into 0 and
 /// every comparison rejects, so it is 0 here.
 func imsNum(_ v: Any?) -> Double? {
