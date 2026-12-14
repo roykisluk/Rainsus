@@ -79,9 +79,9 @@ final class SourceTests: XCTestCase {
   func testOpenMeteoFails() async {
     let t0 = Date()
     _ = await source.load(place, now: t0)
-    for code in [nil, 500] {
+    for (i, code) in [nil, 500].enumerated() {
       answer(om: code, ims: 200)
-      let f = await source.load(place, now: t0.addingTimeInterval(16 * 60))
+      let f = await source.load(place, now: t0.addingTimeInterval(Double(16 + 15 * i) * 60))  // a failure waits 15 minutes
       XCTAssertEqual(asked.count, 2)
       XCTAssertEqual(f?.hasIMS, true)
       XCTAssertEqual(f!.fetched.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.01)
@@ -98,6 +98,33 @@ final class SourceTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: imsFile.path))
     let g = await source.load(place, now: t0.addingTimeInterval(17 * 60))
     XCTAssertEqual(g?.hasIMS, false)
+  }
+
+  /// After a failed fetch, neither source is asked again for 15 minutes; then both are.
+  func testWaitAfterFailure() async {
+    let t0 = Date()
+    answer(om: nil, ims: 200)
+    let f = await source.load(place, now: t0)
+    XCTAssertNil(f)
+    XCTAssertEqual(asked.count, 2)
+    answer(om: 200, ims: 200)
+    let g = await source.load(place, now: t0.addingTimeInterval(15 * 60 - 1))
+    XCTAssert(g == nil)
+    XCTAssertEqual(asked, [])
+    let h = await source.load(place, now: t0.addingTimeInterval(15 * 60))
+    XCTAssertNotNil(h)
+    XCTAssertEqual(asked.count, 2)
+  }
+
+  /// Two loads of one place at the same moment, through two Sources on one folder (two widgets): one request a source.
+  func testTogether() async {
+    let other = Source(directory: dir, session: source.session)
+    async let a = source.load(place)
+    async let b = other.load(place)
+    let (f, g) = await (a, b)
+    XCTAssertNotNil(f)
+    XCTAssertNotNil(g)
+    XCTAssertEqual(asked.count, 2)
   }
 
   func testNothingCached() async {
