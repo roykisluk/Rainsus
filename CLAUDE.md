@@ -72,7 +72,9 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
 path that does not exist). It checks every tracked file and the history after the commit that replaced the first name
 (`base` in the script): older commits hold names the person chose on 2026-12-01 not to rewrite. The hook is
 `tools/pre-push` (`ln -s ../../tools/pre-push .git/hooks/pre-push`); not installed yet, because three lines of this file
-name the site's address and the repository, which the check flags until the private allow-list names them.
+name the site's address and the repository, which the check flags until the private allow-list names them, and because it runs `tools/page.test.mjs`, which
+is not written yet (app plan, Task 1 Step 7). Install it once both are done. A commit that changes lines next to those
+three adds them to the history check as diff context, flagged the same way.
 
 ## App
 An iPhone app with a home-screen and lock-screen widget, beside the site in this repository. Read
