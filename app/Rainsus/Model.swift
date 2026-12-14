@@ -18,11 +18,11 @@ import RainsusCore
       forecast = nil
     }
   }
-  var forecast: Forecast? {
-    didSet {
-      summary = current(forecast, at: now).flatMap { $0.last >= 1 ? $0 : nil }
-      if let s = summary { day = max(0, min(day, s.days.count - 1)); hour = min(max(hour, 1), s.last) }
-    }
+  var forecast: Forecast? { didSet { recut() } }
+  /// Cuts the forecast to the running hour: on load, on the hour, and on coming to the front, without a fetch.
+  func recut() {
+    summary = current(forecast, at: now).flatMap { $0.last >= 1 ? $0 : nil }
+    if let s = summary { day = max(0, min(day, s.days.count - 1)); hour = min(max(hour, 1), s.last) }
   }
   private(set) var summary: Summary?
   /// the selected day, an index of summary.days

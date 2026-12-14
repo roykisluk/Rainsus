@@ -40,7 +40,13 @@ struct ForecastScreen: View {
     .background(Color(.systemGroupedBackground))
     .refreshable { await model.load() }
     .task { await model.load() }
-    .onChange(of: phase) { if phase == .active { Task { await model.load() } } }
+    .task {  // the hour moves on while the screen stays in front
+      while !Task.isCancelled {
+        try? await Task.sleep(for: .seconds(3601 - model.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 3600)))
+        model.recut()
+      }
+    }
+    .onChange(of: phase) { if phase == .active { model.recut(); Task { await model.load() } } }
     .onChange(of: model.place) { Task { await model.load() } }
     .sheet(isPresented: $picking) { PlacePicker(model: model) }
   }
