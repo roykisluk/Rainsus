@@ -210,3 +210,13 @@ in short below). Later tasks add their commands here.
   location` survives xcodebuild's reinstall; the first asset catalog compiled in Downloads with no actool error.
   `DayColumns` draws its bars in a `GeometryReader`, so in the app's `ScrollView` it needs a height: 88 points for
   the bars, as on the page, plus 56 scaled with the caption text for its lines.
+- **2026-12-14 — the widget (app plan, Task 5): what the home-screen test must not match, and the lock screen.**
+  *Symptom avoided:* a wait for a static text beginning with "Rain" passes with any widget at all: the app's icon and
+  the name under the widget both say "Rainsus". *Fix:* `HomeScreenTests` waits for the widget's own phrases ("Rain
+  from", "Raining now", "Rain possible", "Possible rain", "No rain", "No fresh") with `CONTAINS`, plus the place's
+  name. Task 6's screen shows the place as a button, so the test's first check looks for any element whose label holds
+  the name. *Found working:* XCUITest can put the lock-screen widget on the simulator: the private `pressLockButton`
+  twice, a long press, Customize, Lock Screen, Add Widget, scroll the list to the Rainsus cell, tap the
+  `Rainsus, Rainsus` button, swipe the sheet's grabber down, Done (a tap after that picked another wallpaper).
+  *Also:* while Task 6 had files half-written in the same tree, the build broke on them; a detached `git worktree`
+  of HEAD outside Downloads (plus `app/Local.xcconfig` copied in) built and tested cleanly beside it.
