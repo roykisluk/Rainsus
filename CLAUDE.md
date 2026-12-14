@@ -72,8 +72,8 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
 path that does not exist). It checks every tracked file and the history after the commit that replaced the first name
 (`base` in the script): older commits hold names the person chose on 2026-12-01 not to rewrite. The hook is
 `tools/pre-push` (`ln -s ../../tools/pre-push .git/hooks/pre-push`); not installed yet, because three lines of this file
-name the site's address and the repository, which the check flags until the private allow-list names them, and because it runs `tools/page.test.mjs`, which
-is not written yet (app plan, Task 1 Step 7). Install it once both are done. A commit that changes lines next to those
+name the site's address and the repository, which the check flags until the private allow-list names them (app plan,
+Task 10 Step 4). Until then, run the check on each added or changed file by path. A commit that changes lines next to those
 three adds them to the history check as diff context, flagged the same way.
 
 ## App
@@ -92,6 +92,11 @@ in short below). Later tasks add their commands here.
   `timeout 900`, in an iPhone simulator only; a timeout is a failure. Run `xcodegen -s app/project.yml` after adding a file.
 - Never uninstall the app from the iPhone (its widgets go with it): install over it. The team ID is never printed.
 - Swift: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer timeout 600 swift test --package-path app/RainsusCore`
+- The page's own answers: `tools/page-answers.mjs <folder>` runs the page's `<script>`, unchanged, in Node on a
+  recording and prints what it computed and drew; `tools/variants.mjs <sample> <fixtures>` makes the test variants from
+  one recording; `node --test tools/page.test.mjs` checks the page still gives each fixture's `expected.json`. The
+  sample is `app/RainsusCore/Sources/RainsusCore/Data/sample/`, the fixtures `app/RainsusCore/Tests/RainsusCoreTests/Fixtures/`.
+  After a change to the page's logic: make the answers again (app plan, Task 1 Steps 5 and 6), then the Swift tests.
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row
@@ -157,3 +162,6 @@ in short below). Later tasks add their commands here.
   rewrite (mean of 14 sources, spells, 120 h hourly and 7 days, no uPlot); the design and plan port the old page, and
   the recording given for the sample has the old page's 72 hours. *Fix:* pending the person's choice of which page the
   app ports. Task 1's Steps 5 to 7 and the sample wait; Task 2's port spec must be redone if it is today's page.
+- **2026-12-14 — the app ports the page as it is on `main`.** The design and plan were revised the same evening for
+  the 12-07 page (mean of 14 sources, spells, 120 h by the hour, 7 days), and the sample is a fresh 169-hour recording.
+  `page-answers.mjs` and `variants.mjs` gave on it the answers in the plan's table, and `page.test.mjs` checks them.
