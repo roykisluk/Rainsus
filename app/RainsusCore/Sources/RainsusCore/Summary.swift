@@ -114,8 +114,11 @@ public struct Summary: Sendable {
     temp = avg(f.temp); wind = avg(f.wind); gusts = avg(f.gusts)
     var d = Array(daily(f.rain, dayOf: f.keys.indices.map { $0 == 0 ? "" : String(f.keys[$0 - 1].prefix(10)) }).prefix(7))
     // the app's own rule, for a forecast with hours dropped: a last day the forecast does not reach the end of is left
-    // out (a final stamp at 00:00 belongs to no interval of its date, so that day is whole)
-    if let l = d.last, let k = f.keys.last, l.date == k.prefix(10) { d.removeLast() }
+    // out (a final stamp at 00:00 belongs to no interval of its date, so that day is whole). Only when hours were
+    // dropped: a whole forecast across the autumn clock change ends at 23:00 of its 7th day, and the page keeps that day.
+    if TimeInterval(f.time[0]) > f.fetched.timeIntervalSince1970, let l = d.last, let k = f.keys.last, l.date == k.prefix(10) {
+      d.removeLast()
+    }
     days = d
     status = f.hasIMS ? "" : "IMS forecast not available right now; using the 13 models only."
   }

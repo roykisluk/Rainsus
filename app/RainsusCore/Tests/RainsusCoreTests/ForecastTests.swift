@@ -69,6 +69,18 @@ final class ForecastTests: XCTestCase {
     XCTAssertEqual(Summary(f).days.count, 7)
   }
 
+  /// At the autumn clock change, a forecast fetched in the midnight hour ends at 23:00 of its 7th day: the page keeps
+  /// that day, and so does the app until hours are cut.
+  func testAutumnClockChange() {
+    let t0 = Int(jerusalem.date(from: DateComponents(year: 2027, month: 10, day: 25))!.timeIntervalSince1970)
+    let time = (0...168).map { t0 + 3600 * $0 }, rows = Array(repeating: [Double?](repeating: 0, count: 169), count: 14)
+    let f = Forecast(time: time, keys: time.map(localKey), rain: rows, temp: rows, wind: rows, gusts: rows, hasIMS: true,
+                     fetched: Date(timeIntervalSince1970: TimeInterval(t0 + 600)))
+    XCTAssertEqual(f.keys.last, "2027-10-31 23:00")
+    XCTAssertEqual(Summary(f).days.count, 7)
+    XCTAssertEqual(Summary(f.from(1)).days.count, 6)
+  }
+
   /// The app's screen: the forecast cut to the hour until it is 24 hours old, as on the widget, then nothing.
   func testCurrent() {
     let f = Forecast.sample
