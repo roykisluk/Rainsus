@@ -77,15 +77,15 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
   text set before it is wiped. *Fix:* the hook shows hour 0 when there is no cursor.
 - **2026-11-30 — first deploy: what the deploy token can and can't do.** The Pages-Edit token created the Pages project
   and deployed (relay included: IMS does not block Cloudflare). It cannot see the DNS zone or Access apps, so the custom
-  domain's DNS needs Roy. `gh` on the container cannot create repos or change
-  their visibility (403 "Resource not accessible by personal access token", 2026-12-01), so Roy does both on the Mac.
+  domain's DNS needs the person. `gh` on the container cannot create repos or change
+  their visibility (403 "Resource not accessible by personal access token", 2026-12-01), so the person does both on the Mac.
 - **2026-11-30 — custom domain.** Adding the custom domain through the API did **not** create the DNS record; a proxied
   CNAME `rainsus` → `rainsus.pages.dev` was added by hand, then the domain went `active` in ~3.5 min.
 - **2026-11-30 — uPlot `setScale` is applied a moment later, not at once.** *Symptom:* a test that clicked a day card and
   read `u.scales.x` straight after saw the 72 h range, so zoom looked broken. *Cause:* uPlot commits scale changes
   asynchronously. *Fix:* none needed in the app; tests wait ~300 ms before reading. Zoom also resets each value line
   to the zoomed day's first hour (`zoomStart()`), since the hook's no-cursor default had been hour 0.
-- **2026-12-01 — plots redone; IMS and Open-Meteo terms checked before going public.** *Symptom (Roy's screenshot):*
+- **2026-12-01 — plots redone; IMS and Open-Meteo terms checked before going public.** *Symptom (the person's screenshot):*
   rain shading washed most of every plot blue in a wet week (looked like the plot background, same hue as the median),
   midnight ticks read "00", the x-axis reserved 50 px for 20 px of labels, rotated unit labels ate width, and hourly rain
   was drawn as smooth lines. *Fix:* wet hours = 4 px strip under the plot; faint line + weekday label at each midnight;
@@ -94,10 +94,10 @@ Nothing personal goes in: no names of other people, token or env-file paths, acc
   derived works if the page says **prominently** that the source is IMS, that IMS bears no responsibility and is not a
   party to it; no commercial or scraping clause. Open-Meteo free API = non-commercial, data CC BY 4.0 (credit + say what
   was changed). Both credits now sit under the plot key. Keep the site non-commercial.
-- **2026-12-01 — site and repo made public (Roy).** Cloudflare Access app removed from the Mac. Curl after 30 s: `rainsus.roykisluk.com`, `rainsus.pages.dev` and a
+- **2026-12-01 — site and repo made public (the person).** Cloudflare Access app removed from the Mac. Curl after 30 s: `rainsus.roykisluk.com`, `rainsus.pages.dev` and a
   `<hash>.rainsus.pages.dev` deploy all → 200, no login. Data credits (IMS, Open-Meteo) are on the page. Repo made public after
   scrubbing this file; older commits still hold two first names, team/policy names and an env-file path (no secrets);
-  Roy chose not to rewrite history.
+  The person chose not to rewrite history.
 - **2026-12-07 — page cut to rain aggregates; uPlot replaced by inline SVG; precipitation is hour-ending.** *Symptom:*
   the page was too busy (day cards, day table, 8 trial features, 5 ensemble plots, IMS text) to answer "will it rain,
   when, how sure". *Root cause:* every idea was kept side by side. *Fix:* rebuilt to one headline, a spell list and
