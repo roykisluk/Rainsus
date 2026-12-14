@@ -58,6 +58,17 @@ final class AppTests: XCTestCase {
     shot("screen-scrolled")
   }
 
+  /// The times on the screen are Israel's, as the forecast's words are, whatever the phone's zone. The sample was
+  /// fetched at its first stamp.
+  func testIsraelTime() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-demo"]
+    app.launchEnvironment["TZ"] = "Europe/London"
+    app.launch()
+    let t0 = String(Self.expected.text.hourReadouts[0][0].prefix(9).suffix(5))  // "Mon 18:00: …"
+    XCTAssertTrue(app.staticTexts["Updated \(t0)"].waitForExistence(timeout: 10), "Updated \(t0)")
+  }
+
   func testPlacePicker() {
     let app = launch(), target = "באר שבע"
     let place = app.buttons["place"]

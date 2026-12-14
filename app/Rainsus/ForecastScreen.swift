@@ -45,19 +45,14 @@ struct ForecastScreen: View {
     .sheet(isPresented: $picking) { PlacePicker(model: model) }
   }
 
-  static let time = formatter("HH:mm"), dayTime = formatter("EEE HH:mm")
-  static func formatter(_ f: String) -> DateFormatter {
-    let d = DateFormatter(); d.locale = Locale(identifier: "en_US_POSIX"); d.dateFormat = f; return d
-  }
-
   @ViewBuilder var status: some View {
     VStack(alignment: .leading, spacing: 4) {
       if let f = model.forecast, model.summary == nil {  // 24 hours old or more: the widget's words
         NoForecast(fetched: f.fetched)
         if model.offline { Text("No connection.") }
       } else if let f = model.forecast {
-        Text(model.offline ? "No connection. Showing the forecast of \(Self.dayTime.string(from: f.fetched))."
-                           : "Updated \(Self.time.string(from: f.fetched))")
+        Text(model.offline ? "No connection. Showing the forecast of \(clock(f.fetched, weekday: true))."
+                           : "Updated \(clock(f.fetched))")
         if let s = model.summary, !s.status.isEmpty { Text(s.status) }
       } else if model.offline {
         Text("No connection.")
