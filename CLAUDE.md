@@ -221,3 +221,15 @@ in short below). Later tasks add their commands here.
   `Rainsus, Rainsus` button, swipe the sheet's grabber down, Done (a tap after that picked another wallpaper).
   *Also:* while Task 6 had files half-written in the same tree, the build broke on them; a detached `git worktree`
   of HEAD outside Downloads (plus `app/Local.xcconfig` copied in) built and tested cleanly beside it.
+- **2026-12-14 — the plots (app plan, Task 7): the page's sticky labels in SwiftUI, and what XCUITest sees.**
+  *Symptom avoided:* a `DisclosureGroup` in the plots' wide scroll content (24 + 120 × W, 1,700 points on an iPhone
+  Air) puts its chevron and the middle of its button far off screen. *Root cause:* everything in a sideways
+  `ScrollView` is as wide as the content unless given a width. *Fix:* the titles, readouts, dividers and the 24-point
+  scale column get the scroll view's width (`onGeometryChange`) and a `visualEffect` offset of minus their x in
+  `.scrollView(axis: .horizontal)` space, the page's `position: sticky; left: 0`; the scale column also gets the
+  card's colour and `zIndex(1)`. The hit area follows that offset: `AppTests` opens Wind and Gusts after a spell has
+  scrolled the plots. *Found working:* a `Canvas` with `.accessibilityElement()` and an identifier is found by
+  `descendants(matching: .any)[id]`, and its frame is the whole plot, off-screen part included, so W = width / `last`;
+  a jump is `ScrollViewReader.scrollTo` on clear markers W apart, which scrolled only the sideways view. One
+  `press(forDuration:thenDragTo:withVelocity:...)` took about two seconds. The Release build cannot run the `-demo`
+  tests (Debug only), so the sideways drags were run in Debug and Release was only built.
