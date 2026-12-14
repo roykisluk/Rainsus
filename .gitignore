@@ -1,3 +1,10 @@
 .wrangler/
 node_modules/
 .playwright-mcp/
+app/RainsusCore/.build/
+app/RainsusCore/.swiftpm/
+app/Rainsus.xcodeproj/
+app/Local.xcconfig
+app/build.noindex/
+app/Rainsus/Info.plist
+app/Widget/Info.plist
