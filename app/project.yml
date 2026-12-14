@@ -1,0 +1,64 @@
+# XcodeGen: `xcodegen -s app/project.yml` writes app/Rainsus.xcodeproj (git-ignored).
+# Team and bundle ID come from Local.xcconfig (git-ignored; copy Local.example.xcconfig).
+name: Rainsus
+options:
+  deploymentTarget:
+    iOS: "17.0"
+configFiles:
+  Debug: Local.xcconfig
+  Release: Local.xcconfig
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+packages:
+  RainsusCore:
+    path: RainsusCore
+targets:
+  Rainsus:
+    type: application
+    platform: iOS
+    sources: [Rainsus, Shared]
+    dependencies:
+      - package: RainsusCore
+      - target: RainsusWidget
+    scheme:
+      testTargets: [RainsusUITests]
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+    info:
+      path: Rainsus/Info.plist
+      properties:
+        CFBundleDisplayName: Rainsus
+        NSLocationWhenInUseUsageDescription: Used once, when you tap Nearest to me, to pick the closest forecast point. Your position is not stored or sent anywhere.
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [rainsus]
+  RainsusWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    dependencies:
+      - package: RainsusCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(inherited).widget"
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Rainsus
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  RainsusUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Rainsus
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(inherited).uitests"
