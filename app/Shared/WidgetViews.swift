@@ -113,19 +113,21 @@ struct MediumWidget: View {
   }
 }
 
-/// The lock screen's: up to three lines, no colours.
+/// The lock screen's: the headline (two lines if need be), the spell and the heaviest day; no colours.
 struct LockWidget: View {
   let summary: Summary?
   let fetched: Date?
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       if let summary {
-        Text(summary.headline[0]).font(.headline)
+        // the lines under it take their room first; the headline wraps and shrinks into the rest, so its hour is never cut
+        Text(summary.headline[0]).font(.headline).lineLimit(2)
         Group {
           if let s = summary.hourly.spells.first { Text(summary.spellDetail(s)) }
           if summary.headline.count > 1 { Text(summary.headline[1]) }
         }
         .font(.footnote)
+        .layoutPriority(1)
       } else {
         NoForecast(fetched: fetched)
       }

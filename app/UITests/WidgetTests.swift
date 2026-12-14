@@ -24,4 +24,25 @@ final class WidgetTests: XCTestCase {
     shot.lifetime = .keepAlways
     add(shot)
   }
+
+  /// The lock-screen widget's first line (LockWidget: `.headline`, 2 lines, scaled down to 0.6 at most) holds every
+  /// headline the page can give, the hour included, in about 150 points: each fixture's, and the long forms.
+  func testLockHeadlineFits() throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("../RainsusCore/Tests/RainsusCoreTests/Fixtures")
+    var lines = ["Rain possible now, likely from tomorrow 23:00.", "Rain possible now, until tomorrow 23:00.",
+                 "Possible rain from tomorrow 23:00.", "Raining now, until tomorrow 23:00.", "No rain in the next 5 days."]
+    for name in try FileManager.default.contentsOfDirectory(atPath: fixtures.path) {
+      let json = try JSONSerialization.jsonObject(with: Data(contentsOf: fixtures.appendingPathComponent("\(name)/expected.json")))
+      lines.append(try XCTUnwrap(((json as? [String: Any])?["text"] as? [String: Any])?["headline"] as? String)
+        .components(separatedBy: "\n")[0])
+    }
+    let headline = UIFont.preferredFont(forTextStyle: .headline)
+    let font = UIFont(descriptor: headline.fontDescriptor, size: headline.pointSize * 0.6)
+    for line in lines {
+      let h = (line as NSString).boundingRect(with: CGSize(width: 150, height: 1000), options: .usesLineFragmentOrigin,
+                                              attributes: [.font: font], context: nil).height
+      XCTAssertLessThanOrEqual((h / font.lineHeight).rounded(), 2, line)
+    }
+  }
 }
