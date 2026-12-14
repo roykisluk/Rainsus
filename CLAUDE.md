@@ -97,6 +97,19 @@ in short below). Later tasks add their commands here.
   one recording; `node --test tools/page.test.mjs` checks the page still gives each fixture's `expected.json`. The
   sample is `app/RainsusCore/Sources/RainsusCore/Data/sample/`, the fixtures `app/RainsusCore/Tests/RainsusCoreTests/Fixtures/`.
   After a change to the page's logic: make the answers again (app plan, Task 1 Steps 5 and 6), then the Swift tests.
+- Private values: copy `app/Local.example.xcconfig` to `app/Local.xcconfig` (team ID, app bundle ID; the widget's is
+  that plus `.widget`, the UI tests' plus `.uitests`). The bundle ID for `simctl`:
+  `sed -n 's/^PRODUCT_BUNDLE_IDENTIFIER *= *//p' app/Local.xcconfig`.
+- Build: `xcodegen -s app/project.yml`, then `xcodebuild -project app/Rainsus.xcodeproj -scheme Rainsus -destination
+  "id=<iPhone 17 simulator>" -derivedDataPath app/build.noindex build` (with `DEVELOPER_DIR`;
+  `xcrun simctl list devices available | grep iPhone` lists the simulators).
+- UI tests: `timeout 900 xcodebuild ... -derivedDataPath app/build.noindex test`; the real home screen alone:
+  `-resultBundlePath app/build.noindex/home.xcresult -only-testing:RainsusUITests/HomeScreenTests test` (delete the
+  result bundle first), screenshots with `xcrun xcresulttool export attachments --path app/build.noindex/home.xcresult
+  --output-path app/build.noindex/shots`. `HomeScreenTests` reaches the network through the widget.
+- Launch arguments (Debug only): `-widgets` shows `WidgetGallery` (the widget's views) instead of the app's screen.
+- Until Tasks 5 and 6: the widget and the app show a probe line ("OM 200 48K 0.5s · IMS 200 70K 0.6s", from
+  `app/Shared/Probe.swift`; every line that uses it says `// PROBE`).
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row
@@ -165,3 +178,11 @@ in short below). Later tasks add their commands here.
 - **2026-12-14 — the app ports the page as it is on `main`.** The design and plan were revised the same evening for
   the 12-07 page (mean of 14 sources, spells, 120 h by the hour, 7 days), and the sample is a fresh 169-hour recording.
   `page-answers.mjs` and `variants.mjs` gave on it the answers in the plan's table, and `page.test.mjs` checks them.
+- **2026-12-14 — the shell (app plan, Task 3) and the real home screen in the simulator.** The widget, added by
+  `HomeScreenTests` to the iPhone 17 simulator's home screen (iOS 27.2) in 40 s, showed the place, "OM 200 47K 1.4s ·
+  IMS 200 69K 0.3s" and the time: the extension fetched the full 169-hour Open-Meteo request and IMS by itself.
+  *Symptom avoided:* the planner's throwaway stub was still installed on that simulator, with the same widget kind,
+  display name and place text. *Root cause:* the test skips the adding when the place's name is already on the home
+  screen, and the gallery's search would have listed two "Rainsus". *Fix:* the stub was uninstalled from the simulator
+  first, and the test waits for "OM 200" and "IMS 200" in one label (the stub said "200 0K 200 70K"), so an old
+  widget cannot pass it. A widget left by an earlier run of this app's tests is meant to be reused.
