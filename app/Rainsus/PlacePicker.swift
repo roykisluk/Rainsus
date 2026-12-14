@@ -22,7 +22,7 @@ struct PlacePicker: View {
               case .success(let l):
                 pick(Places.nearest(lat: l.coordinate.latitude, lon: l.coordinate.longitude))
               case .failure(let e):
-                problem = (e as? CLError)?.code == .denied ? "Location: not allowed." : "Location: \(e.localizedDescription)"
+                problem = (e as? CLError)?.code == .denied ? "Location: not allowed." : "Location: not found."
               }
             }
           }
