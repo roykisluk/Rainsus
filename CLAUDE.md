@@ -256,3 +256,11 @@ in short below). Later tasks add their commands here.
   `WidgetTests` run on a simulator that has never had the widget, and `HomeScreenTests` and the widget screenshots on
   the one that has it. Whether one has it: the widget's bundle ID appears in its `SpringBoard/IconState.plist` (home)
   or in a PosterKit `complicationLayout.plist` (lock screen).
+- **2026-12-14 — where the app stands at the end of its first day.** Done: Tasks 1 to 3, 5 to 7 and 9, and the
+  review's fixes. Open, all with the person: Task 4 (the first sitting; the device build ahead of it succeeded, so
+  both app IDs exist), Task 8 (the reinstall job, which needs the phone's ID), Task 10. Decisions waiting for the
+  person: a short credit on the widget (the review read the terms above as asking for one wherever the data shows);
+  the request budget (a phone with widgets can make 8 requests per source, per place, per hour, where the design says
+  4: a cache shared by app and widget, a 30-minute wait, or accept it); and the hook, which stays uninstalled while
+  three lines of this file trip the full check (the private allow-list was not changed).
+
