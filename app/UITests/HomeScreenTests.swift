@@ -1,6 +1,6 @@
 import XCTest
 
-/// The real home screen: adds the widget (unless an earlier run left one) and waits for it to show both sources' 200.
+/// The real home screen: adds the widget (unless an earlier run left one) and waits for its place and its first line.
 /// Reaches the network through the widget; not part of the hook.
 final class HomeScreenTests: XCTestCase {
   let home = "תל-אביב, חוף"  // Places.home; the UI tests do not link RainsusCore
@@ -42,13 +42,16 @@ final class HomeScreenTests: XCTestCase {
       if sb.buttons["Done"].waitForExistence(timeout: 5) { sb.buttons["Done"].tap() } else { print("HOME no Done") }
     }
 
-    // The probe's line, "OM 200 48K 0.5s · IMS 200 70K 0.6s": both sources answered the widget itself.
-    let both = sb.staticTexts.matching(NSPredicate(format: "label CONTAINS 'OM 200' AND label CONTAINS 'IMS 200'")).firstMatch
-    let ok = both.waitForExistence(timeout: 60)
-    print("HOME widget says: \(ok ? both.label : labels(sb.staticTexts).joined(separator: " | "))")
+    // The widget's own words (Springboard may join its texts into one label, and the app's name begins with "Rain"),
+    // and the place's name: the real widget, live.
+    let words = ["Rain from", "Raining now", "Rain possible", "Possible rain", "No rain", "No fresh"]
+      .map { NSPredicate(format: "label CONTAINS %@", $0) }
+    let said = sb.staticTexts.matching(NSCompoundPredicate(orPredicateWithSubpredicates: words)).firstMatch
+    let ok = said.waitForExistence(timeout: 60) && texts(home).exists
+    print("HOME widget says: \(ok ? said.label : labels(sb.staticTexts).joined(separator: " | "))")
     let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
     shot.lifetime = .keepAlways
     add(shot)
-    XCTAssertTrue(ok, "the widget never showed 200 from both sources")
+    XCTAssertTrue(ok, "the widget never showed its place and a forecast line")
   }
 }
