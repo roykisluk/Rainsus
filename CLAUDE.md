@@ -189,3 +189,10 @@ in short below). Later tasks add their commands here.
   Seen once, minutes later: the app's own probe got "OM 503 0K 0.3s" while IMS gave 200, and `curl` of the same
   address a minute after got 200. Open-Meteo can refuse for a moment with an HTTP status, not a thrown error: a fetch
   must count any status but 200 as failed.
+- **2026-12-14 — the model logic (app plan, Task 2): where the port follows the page, not the plan's words.** All 11
+  fixture folders gave the page's answers on the first run. Three quirks of the page are kept on purpose. *An IMS
+  string JavaScript cannot read* (`+"abc"` is NaN) counts as 0, not nil: it still counts as a source, every sum turns
+  it into 0, and every comparison rejects it. *`hasIMS`* is JavaScript's truthiness of `ims.data`, so `{"data":5}`
+  counts as IMS, with no values. *A fetch* counts any 2xx as success, like the page's `r.ok`, where the plan says 200.
+  The fixtures are read through `#filePath`, so `Package.swift` was left alone; SwiftPM's "30 unhandled files" warning
+  is about them and does no harm.
