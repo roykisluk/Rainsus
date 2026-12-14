@@ -1,0 +1,109 @@
+import XCTest
+@testable import RainsusCore
+
+/// Answers what the test sets; nil = the request fails. Records the address of every request.
+final class Stub: URLProtocol {
+  static let lock = NSLock()
+  static var answer: (URL) -> (Int, Data)? = { _ in nil }
+  static var asked: [String] = []
+  override class func canInit(with request: URLRequest) -> Bool { true }
+  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+  override func stopLoading() {}
+  override func startLoading() {
+    let url = request.url!
+    let a = Stub.lock.withLock { Stub.asked.append(url.absoluteString); return Stub.answer(url) }
+    guard let (code, data) = a else { return client!.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet)) }
+    client!.urlProtocol(self, didReceive: HTTPURLResponse(url: url, statusCode: code, httpVersion: nil, headerFields: nil)!,
+                        cacheStoragePolicy: .notAllowed)
+    client!.urlProtocol(self, didLoad: data)
+    client!.urlProtocolDidFinishLoading(self)
+  }
+}
+
+final class SourceTests: XCTestCase {
+  let om = ForecastTests.om
+  let ims = try! Data(contentsOf: ForecastTests.sampleDir.appendingPathComponent("ims.json"))
+  let place = Places.home
+  var dir: URL!
+  var source: Source!
+  var omFile: URL { dir.appendingPathComponent("2.open-meteo.json") }
+  var imsFile: URL { dir.appendingPathComponent("2.ims.json") }
+
+  override func setUp() {
+    dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [Stub.self]
+    source = Source(directory: dir, session: URLSession(configuration: config))
+    answer(om: 200, ims: 200)
+  }
+  override func tearDown() { try? FileManager.default.removeItem(at: dir) }
+
+  /// nil = the request fails
+  func answer(om omCode: Int?, ims imsCode: Int?) {
+    let (om, ims) = (om, ims)
+    Stub.lock.withLock {
+      Stub.asked = []
+      Stub.answer = { url in
+        let code = url.host == "api.open-meteo.com" ? omCode : imsCode
+        return code.map { ($0, $0 == 200 ? (url.host == "api.open-meteo.com" ? om : ims) : Data("error".utf8)) }
+      }
+    }
+  }
+  var asked: [String] { Stub.lock.withLock { Stub.asked } }
+
+  func testCache() async throws {
+    let t0 = Date()
+    let f = await source.load(place, now: t0)
+    XCTAssertEqual(f?.hasIMS, true)
+    XCTAssertEqual(f!.fetched.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.01)
+    XCTAssertEqual(asked.sorted(), [
+      "https://api.open-meteo.com/v1/forecast?latitude=\(place.lat)&longitude=\(place.lon)" +
+        "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=\(models.joined(separator: ","))" +
+        "&forecast_hours=169&timeformat=unixtime",
+      "https://ims.gov.il/he/forecast_data/2"])
+    XCTAssert(FileManager.default.fileExists(atPath: omFile.path))
+    XCTAssert(FileManager.default.fileExists(atPath: imsFile.path))
+
+    answer(om: 200, ims: 200)
+    let g = await source.load(place, now: t0.addingTimeInterval(14 * 60))
+    XCTAssertEqual(asked, [])
+    XCTAssertEqual(g?.hasIMS, true)
+    XCTAssertEqual(g!.fetched.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.01)
+
+    let h = await source.load(place, now: t0.addingTimeInterval(16 * 60))
+    XCTAssertEqual(asked.count, 2)
+    XCTAssertEqual(h!.fetched.timeIntervalSince1970, t0.addingTimeInterval(16 * 60).timeIntervalSince1970, accuracy: 0.01)
+  }
+
+  func testOpenMeteoFails() async {
+    let t0 = Date()
+    _ = await source.load(place, now: t0)
+    for code in [nil, 500] {
+      answer(om: code, ims: 200)
+      let f = await source.load(place, now: t0.addingTimeInterval(16 * 60))
+      XCTAssertEqual(asked.count, 2)
+      XCTAssertEqual(f?.hasIMS, true)
+      XCTAssertEqual(f!.fetched.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.01)
+    }
+  }
+
+  func testIMSFails() async {
+    let t0 = Date()
+    _ = await source.load(place, now: t0)
+    answer(om: 200, ims: 500)
+    let f = await source.load(place, now: t0.addingTimeInterval(16 * 60))
+    XCTAssertEqual(f?.hasIMS, false)
+    XCTAssert(f!.rain[13].allSatisfy { $0 == nil })
+    XCTAssertFalse(FileManager.default.fileExists(atPath: imsFile.path))
+    let g = await source.load(place, now: t0.addingTimeInterval(17 * 60))
+    XCTAssertEqual(g?.hasIMS, false)
+  }
+
+  func testNothingCached() async {
+    answer(om: nil, ims: 200)
+    let f = await source.load(place)
+    XCTAssertNil(f)
+    XCTAssertEqual(asked.count, 2)
+  }
+}
