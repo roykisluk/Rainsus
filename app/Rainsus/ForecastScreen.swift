@@ -7,6 +7,8 @@ struct ForecastScreen: View {
   let model: Model
   @State private var picking = false
   @Environment(\.scenePhase) private var phase
+  /// the day columns' three lines under the bars (88 points high, as on the page)
+  @ScaledMetric(relativeTo: .caption) private var labels = 56.0
 
   var body: some View {
     ScrollView {
@@ -92,7 +94,7 @@ struct ForecastScreen: View {
         Text("mm per day").font(.subheadline).foregroundStyle(.secondary)
       }
       Text(s.dayReadout(model.day)).font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("day-readout")
-      Color.clear.frame(height: 140) // T6-STANDIN until Task 5's DayColumns
+      DayColumns(s, compact: false).frame(height: 88 + labels)
         .background { cells(s) { i in
           RoundedRectangle(cornerRadius: 6).fill(i == model.day ? Color.primary.opacity(0.07) : .clear)
         } }
