@@ -186,3 +186,6 @@ in short below). Later tasks add their commands here.
   screen, and the gallery's search would have listed two "Rainsus". *Fix:* the stub was uninstalled from the simulator
   first, and the test waits for "OM 200" and "IMS 200" in one label (the stub said "200 0K 200 70K"), so an old
   widget cannot pass it. A widget left by an earlier run of this app's tests is meant to be reused.
+  Seen once, minutes later: the app's own probe got "OM 503 0K 0.3s" while IMS gave 200, and `curl` of the same
+  address a minute after got 200. Open-Meteo can refuse for a moment with an HTTP status, not a thrown error: a fetch
+  must count any status but 200 as failed.
