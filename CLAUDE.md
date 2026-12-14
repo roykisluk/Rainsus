@@ -107,9 +107,13 @@ in short below). Later tasks add their commands here.
   `-resultBundlePath app/build.noindex/home.xcresult -only-testing:RainsusUITests/HomeScreenTests test` (delete the
   result bundle first), screenshots with `xcrun xcresulttool export attachments --path app/build.noindex/home.xcresult
   --output-path app/build.noindex/shots`. `HomeScreenTests` reaches the network through the widget.
-- Launch arguments (Debug only): `-widgets` shows `WidgetGallery` (the widget's views) instead of the app's screen.
-- Until Tasks 5 and 6: the widget and the app show a probe line ("OM 200 48K 0.5s · IMS 200 70K 0.6s", from
-  `app/Shared/Probe.swift`; every line that uses it says `// PROBE`).
+- Launch arguments (Debug only): `-widgets` shows `WidgetGallery` (the widget's views) instead of the app's screen;
+  `-demo` shows the screen on the bundled sample, the clock at its first stamp, no network, no widget reload, the
+  home place, and saves no place.
+- `AppTests` runs on `-demo` and needs, before the run (simulator booted): `xcrun simctl privacy <sim> grant location
+  <bundle ID>` and `xcrun simctl location <sim> set 29.55,34.95`, so "Nearest to me" finds Eilat.
+- The icon: `swift tools/icon.swift app/Rainsus/Assets.xcassets/AppIcon.appiconset/icon.png` (edit the script, never
+  the PNG).
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row
@@ -196,3 +200,13 @@ in short below). Later tasks add their commands here.
   `hasIMS` is JavaScript's truthiness of `ims.data` (`{"data":5}` counts, with no values). All 11 fixture folders
   give the page's answers. The tests read the fixtures through `#filePath`, so `Package.swift` is unchanged; SwiftPM's
   "30 unhandled files" warning is about them and does no harm.
+- **2026-12-14 — the app's screen (app plan, Task 6): what the UI tests can and cannot see.** *Symptom avoided:*
+  a SwiftUI `Button` holding two `Text`s is one element to XCUITest, with a label of its own making (how it joins
+  them was not checked), so a spell row could not be compared with the page's "title detail". *Fix:* each row's
+  accessibility label is the two lines joined by a space, with the identifier `spell-<i>`. The place is a button
+  (`place`, labelled with the name), and `staticTexts[<name>]` still finds the name inside it (checked), so
+  `HomeScreenTests`' first wait holds. Found working: markdown links inside one `Text` are `links["Open-Meteo.com"]`
+  to XCUITest; `typeText` types Hebrew into the search field from the English keyboard; `simctl privacy grant
+  location` survives xcodebuild's reinstall; the first asset catalog compiled in Downloads with no actool error.
+  `DayColumns` draws its bars in a `GeometryReader`, so in the app's `ScrollView` it needs a height: 88 points for
+  the bars, as on the page, plus 56 scaled with the caption text for its lines.
