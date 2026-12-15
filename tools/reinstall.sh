@@ -1,0 +1,92 @@
+#!/bin/bash
+# Rebuilds Rainsus from main on GitHub and installs it on the iPhone, so the free account's 7-day profiles never run out.
+# A copy of Carrel's tools/reinstall.sh. Run twice a day by launchd (a phone is often out of reach at one of the two
+# times). When the iPhone can't be reached it fails quietly, until 2 days or less are left: then it notifies.
+# `tools/reinstall.sh --install` (run from the repository) copies this script and app/Local.xcconfig and clones the
+# repository to ~/.local/state/rainsus/ and writes the launchd job, which runs that copy: launchd may not read the
+# Downloads folder. Run --install again after changing this script or Local.xcconfig.
+# The iPhone's UDID goes in ~/.config/rainsus/device (a UDID as `devicectl list devices` prints it).
+set -uo pipefail
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+CONF=~/.config/rainsus STATE=~/.local/state/rainsus
+SRC=$STATE/src/Rainsus
+APP=$SRC/app/build.noindex/Build/Products/Release-iphoneos/Rainsus.app
+WIDGET=$APP/PlugIns/RainsusWidget.appex
+PLIST=~/Library/LaunchAgents/app.rainsus.reinstall.plist
+mkdir -p "$CONF" "$STATE/src"
+
+if [ "${1:-}" = --install ]; then   # 11:40 and 21:40 (Margin's runs at 11:00, Carrel's at 11:20); launchd runs a time missed in sleep on wake
+  REPO=$(cd "$(dirname "$0")/.." && pwd)
+  [ -f "$CONF/device" ] || { echo "Put the iPhone's UDID in ~/.config/rainsus/device first" >&2; exit 1; }
+  cp "$0" "$STATE/reinstall.sh" && cp "$REPO/app/Local.xcconfig" "$CONF/" || exit 1
+  [ -d "$SRC" ] || git clone -q "$(git -C "$REPO" remote get-url origin)" "$SRC" || exit 1
+  cat > "$PLIST" <<PLISTEOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>app.rainsus.reinstall</string>
+  <key>ProgramArguments</key><array><string>$STATE/reinstall.sh</string></array>
+  <key>StartCalendarInterval</key><array>
+    <dict><key>Hour</key><integer>11</integer><key>Minute</key><integer>40</integer></dict>
+    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>40</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>$STATE/launchd.log</string>
+  <key>StandardErrorPath</key><string>$STATE/launchd.log</string>
+</dict></plist>
+PLISTEOF
+  launchctl bootout "gui/$(id -u)" "$PLIST" 2>/dev/null
+  launchctl bootstrap "gui/$(id -u)" "$PLIST" && echo "launchd job installed: daily at 11:40 and 21:40"
+  exit
+fi
+
+log() { echo "$(date '+%F %T') $*" >> "$STATE/reinstall.log"; }
+secs() { TZ=UTC date -j -f %Y-%m-%dT%H:%M:%SZ "$1" +%s; }   # a profile's ExpirationDate
+days_left() { local e; e=$(cat "$STATE/expiry" 2>/dev/null) && echo $(( ($(secs "$e") - $(date +%s)) / 86400 )) || echo 0; }
+fail() {
+  local left; left=$(days_left)
+  log "failed ($left days left): $1"
+  if [ "$left" -le 2 ]; then
+    osascript -e "display notification \"$1\" with title \"Rainsus expires in $left day$([ "$left" = 1 ] || echo s)\" subtitle \"The reinstall failed\""
+  fi
+  exit 1
+}
+# profile FILE KEY: a key of the provisioning profile inside the app or the widget
+profile() { security cms -D -i "$1" 2>/dev/null | plutil -extract "$2" raw - 2>/dev/null; }
+build() {   # build DESTINATION; always lets Xcode make profiles and register the phone
+  (cd "$SRC" && xcodegen -s app/project.yml && xcodebuild -project app/Rainsus.xcodeproj -scheme Rainsus \
+    -destination "$1" -configuration Release -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
+    -derivedDataPath app/build.noindex build) >> "$STATE/build.log" 2>&1
+}
+left() { echo $(( $(secs "$(profile "$APP/embedded.mobileprovision" ExpirationDate)") - $(date +%s) )); }
+widget_left() { echo $(( $(secs "$(profile "$WIDGET/embedded.mobileprovision" ExpirationDate)") - $(date +%s) )); }
+
+DEVICE=$(cat "$CONF/device" 2>/dev/null) || fail "No iPhone set: put its UDID in ~/.config/rainsus/device"
+xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -qwE "connected|available" \
+  || fail "The iPhone was not reachable: plug in the cable, or join a network where the Mac can see it"
+
+# Build main as pushed, never half-done work in the repository's own folder.
+git -C "$SRC" fetch -q origin && git -C "$SRC" checkout -q --detach origin/main || fail "Could not fetch main from GitHub"
+cp "$CONF/Local.xcconfig" "$SRC/app/" || fail "Local.xcconfig is missing: run tools/reinstall.sh --install"
+
+build generic/platform=iOS || fail "The build failed (see ~/.local/state/rainsus/build.log)"
+# On a free account a device's registration lapses after 7 days too: if the app's profile does not name the phone,
+# build naming it, which registers it again.
+if ! security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | plutil -extract ProvisionedDevices xml1 -o - - | grep -q "$DEVICE"; then
+  log "the app's profile does not name the phone: building for it"
+  build "id=$DEVICE" || fail "The build failed (see ~/.local/state/rainsus/build.log)"
+fi
+# Xcode may reuse profiles made days ago: if either has under 6 days left, delete both and build again.
+if [ "$(left)" -lt $((6 * 86400)) ] || [ "$(widget_left)" -lt $((6 * 86400)) ]; then
+  log "a profile has under 6 days left: making new ones"
+  for f in "$APP" "$WIDGET"; do
+    rm -f ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/"$(profile "$f/embedded.mobileprovision" UUID)".mobileprovision
+  done
+  build generic/platform=iOS || fail "The build failed (see ~/.local/state/rainsus/build.log)"
+fi
+# the earlier of the two expiries
+a=$(profile "$APP/embedded.mobileprovision" ExpirationDate) w=$(profile "$WIDGET/embedded.mobileprovision" ExpirationDate)
+expiry=$([ "$(secs "$a")" -le "$(secs "$w")" ] && echo "$a" || echo "$w")
+xcrun devicectl device install app --device "$DEVICE" "$APP" >> "$STATE/build.log" 2>&1 \
+  || fail "Installing failed: unlock the iPhone"
+echo "$expiry" > "$STATE/expiry"
+log "installed main $(git -C "$SRC" rev-parse --short HEAD); the app now runs until $expiry"

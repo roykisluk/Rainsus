@@ -292,3 +292,15 @@ in short below). Later tasks add their commands here.
   per-day wind. *Trap:* re-recording `Data/sample` would break the hard-coded dates, every fixture variant and the
   gallery's words, so a second recording, `Data/sample-sky` (`Forecast.skySample`, recorded with `tools/record.sh`),
   feeds the launch argument `-widgets-sky` and `WidgetTests.testSkyLarge`; the page-answer fixtures are untouched.
+- **2026-12-15 — the reinstall job (plan Task 8).** `tools/reinstall.sh --install` copies the script and `Local.xcconfig`
+  to `~/.local/state/rainsus/`, clones `main` there and writes `app.rainsus.reinstall`: 11:40 and 21:40 daily, log
+  `~/.local/state/rainsus/reinstall.log` (build output in `build.log`), the earlier of the app's and the widget's
+  profile expiry in `expiry`. Run `--install` again after changing the script or `Local.xcconfig`. It stops with a
+  message when `~/.config/rainsus/device` is missing; the file holds the phone's hardware UDID, which is also what the
+  profile's device list holds. *Checked:* a run through `launchctl kickstart` with the phone reachable (Wi-Fi) built,
+  installed and wrote the expiry (about 100 s with a warm cache); with a made-up ID it logged "The iPhone was not
+  reachable" and exited. *Not seen:* a profile with under 6 days left (the fresh-profile rebuild) and a phone whose
+  registration lapsed (the `id=` rebuild); both branches are as the plan says, untested until day 6. When the 7 days
+  lapse the app and its widget stop opening; the next successful run brings them back (the design's "Weekly
+  reinstall"); under 3 days left a failed run shows a notification.
+
