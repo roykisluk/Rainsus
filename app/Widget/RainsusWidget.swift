@@ -56,7 +56,7 @@ struct EntryView: View {
   }
 }
 
-@main struct RainsusWidget: Widget {
+struct RainsusWidget: Widget {
   var body: some WidgetConfiguration {
     AppIntentConfiguration(kind: "Rainsus", intent: PlaceIntent.self, provider: Provider()) { e in
       EntryView(e: e)
@@ -67,4 +67,31 @@ struct EntryView: View {
     .description("Will it rain, and do the models agree?")
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
   }
+}
+
+struct RainEntryView: View {
+  @Environment(\.widgetFamily) var family
+  let e: Entry
+  var body: some View {
+    if family == .systemMedium { RainMediumWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date) }
+    else { RainLargeWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date) }
+  }
+}
+
+/// The next 24 hours of rain, hour by hour: mm and chance. Its own widget, so it can sit beside the week's.
+struct RainsusRainWidget: Widget {
+  var body: some WidgetConfiguration {
+    AppIntentConfiguration(kind: "RainsusRain", intent: PlaceIntent.self, provider: Provider()) { e in
+      RainEntryView(e: e)
+        .widgetURL(URL(string: "rainsus://place/\(e.place.id)"))
+        .containerBackground(.fill.tertiary, for: .widget)
+    }
+    .configurationDisplayName("Rain, next 24 hours")
+    .description("Rain per hour and the chance of rain.")
+    .supportedFamilies([.systemMedium, .systemLarge])
+  }
+}
+
+@main struct RainsusBundle: WidgetBundle {
+  var body: some Widget { RainsusWidget(); RainsusRainWidget() }
 }

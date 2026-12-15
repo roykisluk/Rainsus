@@ -310,3 +310,14 @@ in short below). Later tasks add their commands here.
   `/en/locations_info`, joined on the id; `Place.title` is English, else Hebrew; the picker's search matches both).
   The UI tests' `home` and picker target are English now. *Trap:* IMS timed out for minutes at one point (every endpoint), then answered; `record.sh places` now writes
   a temporary file and moves it over `places.json` only when both answers came.
+- **2026-12-15 — the large widget without bars, and the 24-hour rain widget (the person's decisions).** The week's
+  temperature bars are gone: each day column is big (initial, symbol, high, low), then the day's highest UV and the chance
+  with the rain in mm. UV: Open-Meteo has `uv_index` from `gfs_global` only (checked on all 13 models), so the app's
+  request asks for it with the others and `Summary.uvDay` is that one model's daily maximum, not a mean of models. New
+  widget kind `RainsusRain` (the first, `Rainsus`, and `PlaceIntent` are unchanged; the extension's `@main` is now
+  `RainsusBundle`): large = "Rain per hour mm" and "Chance of rain %" one under the other, medium = the two side by side
+  (my reading of "mm/% for the medium size, one each"). A bar an hour for the next 24 (`Summary.rainHours`), the hours the
+  sources split on paler, the hour named every 6 hours. *Trap:* `BarMark(x: Int, width: .ratio)` draws nothing (the
+  ratio is for categories); `RectangleMark(xStart:xEnd:yStart:yEnd:)` does. The gallery `-widgets-rain` starts the
+  recording 6 hours before its first rain, since the next 24 hours of a later recording can be dry. The new widget has to
+  be added on the phone by hand (Edit Home Screen, "Rain, next 24 hours").

@@ -7,7 +7,8 @@ import RainsusCore
     WindowGroup {
       #if DEBUG
       if CommandLine.arguments.contains("-widgets") { WidgetGallery() }
-      else if CommandLine.arguments.contains("-widgets-sky") { SkyGallery() } else { screen }
+      else if CommandLine.arguments.contains("-widgets-sky") { SkyGallery() }
+      else if CommandLine.arguments.contains("-widgets-rain") { RainGallery() } else { screen }
       #else
       screen
       #endif

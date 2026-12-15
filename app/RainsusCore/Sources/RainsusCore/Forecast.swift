@@ -58,9 +58,9 @@ public struct Forecast: Sendable {
   let keys: [String]
   /// [source][stamp]: the 13 models, then IMS (all nil if IMS did not answer)
   public let rain, temp, wind, gusts: [[Double?]]
-  /// cloud cover and relative humidity (%) of the 13 models, none for IMS; empty rows when the answer has no such
+  /// cloud cover, relative humidity (%) and UV index of the 13 models (Open-Meteo has the UV index from GFS only), none for IMS; empty rows when the answer has no such
   /// variable (an older cache, or a recording from before the app asked)
-  public var cloud: [[Double?]] = [], humidity: [[Double?]] = []
+  public var cloud: [[Double?]] = [], humidity: [[Double?]] = [], uv: [[Double?]] = []
   /// the IMS answer had `data`
   public let hasIMS: Bool
   public let fetched: Date
@@ -68,7 +68,7 @@ public struct Forecast: Sendable {
   func cut(_ k: Int, fetched: Date) -> Forecast {
     let d = { (rows: [[Double?]]) in rows.map { Array($0.dropFirst(k)) } }
     return Forecast(time: Array(time.dropFirst(k)), keys: Array(keys.dropFirst(k)), rain: d(rain), temp: d(temp),
-                    wind: d(wind), gusts: d(gusts), cloud: d(cloud), humidity: d(humidity), hasIMS: hasIMS, fetched: fetched)
+                    wind: d(wind), gusts: d(gusts), cloud: d(cloud), humidity: d(humidity), uv: d(uv), hasIMS: hasIMS, fetched: fetched)
   }
   /// The same, without its first k stamps.
   public func from(_ k: Int) -> Forecast { cut(k, fetched: fetched) }
@@ -116,7 +116,7 @@ extension Forecast {
     func rows(_ v: String, _ f: String) -> [[Double?]] { models13(v) + [imsRows.map { imsNum($0?[f]) }] }
     self.init(time: time, keys: keys, rain: rows("precipitation", "rain"), temp: rows("temperature_2m", "precise_temperature"),
               wind: rows("wind_speed_10m", "wind_speed"), gusts: rows("wind_gusts_10m", "gust_speed"),
-              cloud: models13("cloud_cover"), humidity: models13("relative_humidity_2m"), hasIMS: truthy(data), fetched: fetched)
+              cloud: models13("cloud_cover"), humidity: models13("relative_humidity_2m"), uv: models13("uv_index"), hasIMS: truthy(data), fetched: fetched)
   }
 }
 

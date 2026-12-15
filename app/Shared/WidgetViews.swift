@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 import RainsusCore
 
 /// A column a day: a bar standing on a hairline, filled where the sources agree, outlined where they split; under it
@@ -152,49 +153,123 @@ func degrees(_ x: Double?) -> String {
   return (s == "-0" ? "0" : s) + "°"
 }
 
+/// One column a day, big: the weekday's initial, the sky and rain symbol, the high and the low, the day's highest UV
+/// index, and the chance with its drop (filled where the sources agree) and the rain in mm.
 struct WeekColumns: View {
   let summary: Summary
   var body: some View {
-    let top = summary.high.compactMap { $0 }.max() ?? 0, bottom = summary.low.compactMap { $0 }.min() ?? 0
     HStack(spacing: 0) {
       ForEach(summary.days.indices, id: \.self) { i in
         let day = summary.days[i], hi = summary.high[i], lo = summary.low[i]
-        VStack(spacing: 3) {
-          Text(summary.dayInitial(i)).fontWeight(.semibold).foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+          Text(summary.dayInitial(i)).font(.callout).fontWeight(.semibold).foregroundStyle(.secondary)
+          Spacer(minLength: 2)
           Group {
             if let name = summary.daySymbol(i) {
               Image(systemName: name).foregroundStyle(symbolStyle(name))
             } else { Text("\u{2013}").foregroundStyle(.secondary) }
           }
-          .font(.body).frame(height: 24)
-          GeometryReader { g in
-            let label: CGFloat = 16, room = max(0, g.size.height - 2 * label - 4)
-            let span = max(top - bottom, 1), y = { (t: Double) in room * CGFloat((top - t) / span) }
-            VStack(spacing: 2) {
-              if let hi, let lo {
-                Text(degrees(hi)).frame(height: label)
-                Capsule().fill(.secondary).frame(width: 5, height: max(5, y(lo) - y(hi)))
-                Text(degrees(lo)).frame(height: label).foregroundStyle(.secondary)
-              } else {
-                Text("\u{2013}").foregroundStyle(.secondary)
-              }
-            }
-            .frame(maxWidth: .infinity)
-            .offset(y: hi.map(y) ?? room / 2)
-          }
-          Rectangle().fill(.separator).frame(height: 1).padding(.horizontal, 4)
+          .font(.title2)
+          Spacer(minLength: 2)
+          Text(degrees(hi)).font(.title3).fontWeight(.semibold)
+          Text(degrees(lo)).font(.title3).foregroundStyle(.secondary)
+          Spacer(minLength: 2)
+          Text(summary.uvDay[i].map { "UV \(fixed($0))" } ?? "UV \u{2013}").font(.caption2).foregroundStyle(.secondary)
+          Rectangle().fill(.separator).frame(height: 1).padding(.horizontal, 4).padding(.vertical, 3)
           HStack(spacing: 1) {
             if day.n > 0 { Image(systemName: day.agree ? "drop.fill" : "drop").font(.system(size: 8)).foregroundStyle(Theme.rain) }
-            Text(summary.dayColumn(i).chance)
+            Text(summary.dayColumn(i).chance).font(.caption)
           }
           Text(day.n > 0 ? mmText(day.mm) : "\u{2013}").font(.caption2).foregroundStyle(.secondary)
         }
-        .font(.caption)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity)
       }
     }
+  }
+}
+
+/// The rain widget's charts: a bar an hour for the next 24, from `value` (mm or %), the hours the sources split on
+/// paler. The axis names the hour every 6 hours.
+struct HourChart: View {
+  let title: String, unit: String
+  let hours: [(hour: String, mm: Double, chance: Double, agree: Bool)]
+  let percent: Bool
+  var body: some View {
+    let value = { (h: (hour: String, mm: Double, chance: Double, agree: Bool)) in percent ? h.chance : h.mm }
+    let top = percent ? 100 : max(1, (hours.map(value).max() ?? 0).rounded(.up))
+    let ticks = hours.indices.filter { (Int(hours[$0].hour.prefix(2)) ?? 1) % 6 == 0 }
+    VStack(alignment: .leading, spacing: 2) {
+      (Text(title).fontWeight(.semibold) + Text(" \(unit)").foregroundStyle(.secondary)).font(.caption)
+      Chart {
+        ForEach(hours.indices, id: \.self) { i in
+          RectangleMark(xStart: .value("From", Double(i) - 0.4), xEnd: .value("To", Double(i) + 0.4),
+                        yStart: .value("Zero", 0), yEnd: .value(unit, value(hours[i])))
+            .foregroundStyle(Theme.rain.opacity(hours[i].agree ? 1 : 0.4))
+        }
+      }
+      .chartXScale(domain: -0.5...(Double(max(hours.count, 24)) - 0.5))
+      .chartYScale(domain: 0...top)
+      .chartXAxis {
+        AxisMarks(values: ticks) { v in
+          AxisGridLine()
+          AxisValueLabel { if let i = v.as(Int.self) { Text(String(hours[i].hour.prefix(2))) } }
+        }
+      }
+      .chartYAxis {
+        AxisMarks(values: percent ? [0, 50, 100] : Array(stride(from: 0, through: Int(top), by: max(1, Int(top) / 2)))) { _ in
+          AxisGridLine(); AxisValueLabel()
+        }
+      }
+      .font(.caption2)
+    }
+  }
+}
+
+/// The rain widget, large: the place, then rain per hour in mm and the chance of rain in %, one under the other.
+struct RainLargeWidget: View {
+  let place: Place
+  let summary: Summary?
+  let fetched: Date?
+  let now: Date
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      TopRow(place: place, fetched: fetched, now: now)
+      if let summary {
+        let hours = summary.rainHours()
+        HourChart(title: "Rain per hour", unit: "mm", hours: hours, percent: false)
+        HourChart(title: "Chance of rain", unit: "%", hours: hours, percent: true)
+      } else {
+        NoForecast(fetched: fetched)
+        Spacer(minLength: 0)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// The rain widget, medium: the same two charts side by side, smaller.
+struct RainMediumWidget: View {
+  let place: Place
+  let summary: Summary?
+  let fetched: Date?
+  let now: Date
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      TopRow(place: place, fetched: fetched, now: now)
+      if let summary {
+        let hours = summary.rainHours()
+        HStack(spacing: 10) {
+          HourChart(title: "Rain", unit: "mm/h", hours: hours, percent: false)
+          HourChart(title: "Chance", unit: "%", hours: hours, percent: true)
+        }
+      } else {
+        NoForecast(fetched: fetched)
+        Spacer(minLength: 0)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -256,5 +331,20 @@ struct SkyGallery: View {
     let f = Forecast.skySample
     LargeWidget(place: Places.home, summary: Summary(f), fetched: f.fetched, now: f.fetched)
       .padding(16).frame(width: 338, height: 354).background(.fill.tertiary, in: .rect(cornerRadius: 20))
+  }
+}
+
+/// Under -widgets-rain (Debug only): the rain widget's two sizes on the same recording.
+struct RainGallery: View {
+  var body: some View {
+    // the recording from 6 hours before its first rain, so the charts have bars to show
+    let all = Forecast.skySample, f = all.from(max(0, (Summary(all).hourly.spells.first?.a ?? 7) - 7)), summary = Summary(f)
+    VStack(spacing: 16) {
+      frame(338, 354) { RainLargeWidget(place: Places.home, summary: summary, fetched: f.fetched, now: f.fetched) }
+      frame(338, 158) { RainMediumWidget(place: Places.home, summary: summary, fetched: f.fetched, now: f.fetched) }
+    }
+  }
+  func frame(_ w: CGFloat, _ h: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
+    content().padding(16).frame(width: w, height: h).background(.fill.tertiary, in: .rect(cornerRadius: 20))
   }
 }

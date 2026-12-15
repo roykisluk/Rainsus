@@ -153,14 +153,22 @@ final class ForecastTests: XCTestCase {
     XCTAssertEqual(c.cloudDay, [10, 40, 10, 30, 80, 90, 90])
     XCTAssertEqual(c.days.indices.map { c.daySymbol($0) },
                    ["sun.max", "cloud.sun", "cloud.heavyrain", "cloud.sun.rain", "cloud.drizzle", "cloud", nil])
+    g.uv = (0..<13).map { r in keys.map { k in r == 0 ? nil : Double(Int(k.dropFirst(8).prefix(2))! - 13) + (k.hasSuffix("12:00") ? 2 : 0) } }
+    XCTAssertEqual(Summary(g).uvDay, [1, 4, 5, 6, 7, 8, 9])   // the day's highest stamp: day - 13, plus 2 at 12:00 (the 14th has only 18:00 on)
     XCTAssertEqual(c.humidityNow, (6 * 40 + 7 * 60) / 13.0)
     XCTAssertEqual(c.conditions, "Humidity 51% \u{00B7} Wind 0 km/h")
     XCTAssertNil(s.humidityNow); XCTAssertEqual(s.cloudDay, Array(repeating: nil, count: 7))
     XCTAssertEqual(s.conditions, "Wind 0 km/h")
 
+    let hours = s.rainHours()
+    XCTAssertEqual(hours.count, 24); XCTAssertEqual(hours[0].hour, "18:00"); XCTAssertEqual(hours[23].hour, "17:00")
+    XCTAssertEqual(hours.map(\.mm), (1...24).map { s.hourly.mm[$0] ?? 0 })
+    XCTAssertEqual(s.rainHours(5).count, 5)
+
     let sky = Summary(Forecast.skySample)
     XCTAssertEqual(sky.cloudDay.count, 7); XCTAssert(sky.cloudDay.allSatisfy { $0.map { (0...100).contains($0) } ?? false })
     XCTAssertNotNil(sky.humidityNow)
+    XCTAssert(sky.uvDay.contains { ($0 ?? 0) > 0 })
 
     let sample = Summary(Forecast.sample)
     XCTAssertEqual(sample.high.count, 7); XCTAssertEqual(sample.low.count, 7)

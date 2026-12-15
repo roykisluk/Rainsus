@@ -61,7 +61,7 @@ final class SourceTests: XCTestCase {
     XCTAssertEqual(f!.fetched.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.01)
     XCTAssertEqual(asked.sorted(), [
       "https://api.open-meteo.com/v1/forecast?latitude=\(place.lat)&longitude=\(place.lon)" +
-        "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,relative_humidity_2m&models=\(models.joined(separator: ","))" +
+        "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,relative_humidity_2m,uv_index&models=\(models.joined(separator: ","))" +
         "&forecast_hours=169&timeformat=unixtime",
       "https://ims.gov.il/he/forecast_data/2"])
     XCTAssert(FileManager.default.fileExists(atPath: omFile.path))

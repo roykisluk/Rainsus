@@ -102,6 +102,8 @@ public struct Summary: Sendable {
   public let cloudDay: [Double?]
   /// the mean of the models now (stamp 0): relative humidity (%), nil when none has it
   public let humidityNow: Double?
+  /// per day of `days`: the highest UV index (mean of the models that have it) at the stamps of its date (nil: none)
+  public let uvDay: [Double?]
   /// "", or the page's line when IMS did not answer
   public let status: String
   /// the keys of stamps 0...last
@@ -132,6 +134,8 @@ public struct Summary: Sendable {
     high = byDay.map { $0.max() }; low = byDay.map { $0.min() }
     let c = f.cloud.isEmpty ? [] : f.cloud[0].indices.map { i in mean(f.cloud.map { $0[i] }) }
     cloudDay = d.map { x in mean(f.keys.indices.filter { f.keys[$0].hasPrefix(x.date) && $0 < c.count }.map { c[$0] }) }
+    let u = f.uv.isEmpty ? [] : f.uv[0].indices.map { i in mean(f.uv.map { $0[i] }) }
+    uvDay = d.map { x in f.keys.indices.filter { f.keys[$0].hasPrefix(x.date) && $0 < u.count }.compactMap { u[$0] }.max() }
     humidityNow = f.humidity.isEmpty ? nil : mean(f.humidity.map { $0[0] })
     status = f.hasIMS ? "" : "IMS forecast not available right now; using the 13 models only."
   }
@@ -205,6 +209,13 @@ public struct Summary: Sendable {
   public var conditions: String? {
     let parts = [humidityNow.map { "Humidity \(fixed($0))%" }, wind[0].map { "Wind \(fixed($0)) km/h" }].compactMap { $0 }
     return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+  }
+  /// The next `n` hours, one each (fewer if the forecast ends sooner): the hour's start ("18:00"), rain in mm, chance of
+  /// rain in %, and whether the sources agree. Interval j runs from stamp j - 1.
+  public func rainHours(_ n: Int = 24) -> [(hour: String, mm: Double, chance: Double, agree: Bool)] {
+    (1...max(1, min(n, last))).compactMap { j in
+      j <= last ? (String(keys[j - 1].suffix(5)), hourly.mm[j] ?? 0, hourly.chance[j] ?? 0, hourly.agree[j]) : nil
+    }
   }
   /// "Wed: 8.1 mm, 79% chance, 11 of 14 sources agree"
   public func dayReadout(_ i: Int) -> String {

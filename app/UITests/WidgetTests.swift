@@ -37,6 +37,18 @@ final class WidgetTests: XCTestCase {
     add(shot)
   }
 
+  /// The rain widget: both charts' titles are there, in the large and the medium size.
+  func testRainWidgets() throws {
+    let app = XCUIApplication()
+    app.launchArguments = ["-widgets-rain"]
+    app.launch()
+    XCTAssertTrue(app.staticTexts["Rain per hour mm"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Chance of rain %"].exists)
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   /// The lock-screen widget's first line (LockWidget: `.headline`, 2 lines, scaled down to 0.6 at most) holds every
   /// headline the page can give, the hour included, in about 150 points: each fixture's, and the long forms.
   func testLockHeadlineFits() throws {
