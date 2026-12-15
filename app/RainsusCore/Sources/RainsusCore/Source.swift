@@ -48,9 +48,9 @@ public struct Source: Sendable {
     if let old, now.timeIntervalSince(old.fetched) < Self.wait { return old }
     if let failed = date(failedFile), now.timeIntervalSince(failed) < Self.wait { return old }
 
-    // the page's address, exactly
+    // the page's address, with the two variables only the app asks for (cloud cover, humidity)
     let omURL = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(place.lat)&longitude=\(place.lon)" +
-      "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&models=\(models.joined(separator: ","))" +
+      "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,relative_humidity_2m&models=\(models.joined(separator: ","))" +
       "&forecast_hours=169&timeformat=unixtime")!
     async let omData = get(omURL)
     async let imsData = get(URL(string: "https://ims.gov.il/he/forecast_data/\(place.id)")!)

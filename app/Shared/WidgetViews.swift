@@ -126,6 +126,7 @@ struct LargeWidget: View {
       TopRow(place: place, fetched: fetched, now: now)
       if let summary {
         Text(degrees(summary.temp[0])).font(.system(size: 44, weight: .semibold)).lineLimit(1)
+        if let line = summary.conditions { Text(line).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
         Text(summary.headline.joined(separator: " ")).font(.subheadline.weight(.semibold)).lineLimit(2)
         Spacer(minLength: 6)
         WeekColumns(summary: summary)
@@ -136,6 +137,12 @@ struct LargeWidget: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
+}
+
+/// rain symbols in the rain colour, the sun in orange, clouds and the dry drop in grey
+func symbolStyle(_ name: String) -> AnyShapeStyle {
+  name.hasSuffix("rain") || name.hasSuffix("drizzle") ? AnyShapeStyle(Theme.rain)
+    : name == "sun.max" ? AnyShapeStyle(Color.orange) : AnyShapeStyle(.secondary)
 }
 
 /// "17°", "0°" for a -0.4, "–" for nil
@@ -156,7 +163,7 @@ struct WeekColumns: View {
           Text(summary.dayInitial(i)).fontWeight(.semibold).foregroundStyle(.secondary)
           Group {
             if let name = summary.daySymbol(i) {
-              Image(systemName: name).foregroundStyle(name.hasPrefix("cloud") ? AnyShapeStyle(Theme.rain) : AnyShapeStyle(.secondary))
+              Image(systemName: name).foregroundStyle(symbolStyle(name))
             } else { Text("\u{2013}").foregroundStyle(.secondary) }
           }
           .font(.body).frame(height: 24)
@@ -238,5 +245,15 @@ struct WidgetGallery: View {
   /// A widget's frame, with the margins and background the system gives it.
   func frame(_ w: CGFloat, _ h: CGFloat, padding: CGFloat = 16, @ViewBuilder _ content: () -> some View) -> some View {
     content().padding(padding).frame(width: w, height: h).background(.fill.tertiary, in: .rect(cornerRadius: 20))
+  }
+}
+
+/// Under the launch argument -widgets-sky (Debug only): the large widget on the later recording that has cloud cover and
+/// humidity, so its icons and its conditions line can be seen and tested.
+struct SkyGallery: View {
+  var body: some View {
+    let f = Forecast.skySample
+    LargeWidget(place: Places.home, summary: Summary(f), fetched: f.fetched, now: f.fetched)
+      .padding(16).frame(width: 338, height: 354).background(.fill.tertiary, in: .rect(cornerRadius: 20))
   }
 }

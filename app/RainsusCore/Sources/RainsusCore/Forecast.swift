@@ -58,6 +58,9 @@ public struct Forecast: Sendable {
   let keys: [String]
   /// [source][stamp]: the 13 models, then IMS (all nil if IMS did not answer)
   public let rain, temp, wind, gusts: [[Double?]]
+  /// cloud cover and relative humidity (%) of the 13 models, none for IMS; empty rows when the answer has no such
+  /// variable (an older cache, or a recording from before the app asked)
+  public var cloud: [[Double?]] = [], humidity: [[Double?]] = []
   /// the IMS answer had `data`
   public let hasIMS: Bool
   public let fetched: Date
@@ -65,7 +68,7 @@ public struct Forecast: Sendable {
   func cut(_ k: Int, fetched: Date) -> Forecast {
     let d = { (rows: [[Double?]]) in rows.map { Array($0.dropFirst(k)) } }
     return Forecast(time: Array(time.dropFirst(k)), keys: Array(keys.dropFirst(k)), rain: d(rain), temp: d(temp),
-                    wind: d(wind), gusts: d(gusts), hasIMS: hasIMS, fetched: fetched)
+                    wind: d(wind), gusts: d(gusts), cloud: d(cloud), humidity: d(humidity), hasIMS: hasIMS, fetched: fetched)
   }
   /// The same, without its first k stamps.
   public func from(_ k: Int) -> Forecast { cut(k, fetched: fetched) }
@@ -73,6 +76,14 @@ public struct Forecast: Sendable {
   public func now(_ date: Date) -> Forecast {
     from(time.lastIndex { TimeInterval($0) <= date.timeIntervalSince1970 } ?? 0)
   }
+
+  /// Data/sample-sky: a later recording that has cloud cover and humidity, for the large widget's gallery and tests.
+  public static let skySample: Forecast = {
+    let url = { (name: String) in Bundle.module.url(forResource: "Data/sample-sky/\(name)", withExtension: "json")! }
+    let f = try! Forecast(openMeteo: Data(contentsOf: url("open-meteo")), ims: try? Data(contentsOf: url("ims")),
+                          fetched: Date())
+    return f.cut(0, fetched: Date(timeIntervalSince1970: TimeInterval(f.time[0])))
+  }()
 
   /// Data/sample, fetched = its first stamp.
   public static let sample: Forecast = {
@@ -96,15 +107,16 @@ extension Forecast {
     let imsRows = keys.map { k in
       ((days?[String(k.prefix(10))] as? [String: Any])?["hourly"] as? [String: Any])?[String(k.suffix(5))] as? [String: Any]
     }
-    func rows(_ v: String, _ f: String) -> [[Double?]] {
+    func models13(_ v: String) -> [[Double?]] {
       models.map { m in
         let a = hourly["\(v)_\(m)"] as? [Any]
         return time.indices.map { i in a.flatMap { i < $0.count ? ($0[i] as? NSNumber)?.doubleValue : nil } }
-      } + [imsRows.map { imsNum($0?[f]) }]
+      }
     }
+    func rows(_ v: String, _ f: String) -> [[Double?]] { models13(v) + [imsRows.map { imsNum($0?[f]) }] }
     self.init(time: time, keys: keys, rain: rows("precipitation", "rain"), temp: rows("temperature_2m", "precise_temperature"),
               wind: rows("wind_speed_10m", "wind_speed"), gusts: rows("wind_gusts_10m", "gust_speed"),
-              hasIMS: truthy(data), fetched: fetched)
+              cloud: models13("cloud_cover"), humidity: models13("relative_humidity_2m"), hasIMS: truthy(data), fetched: fetched)
   }
 }
 

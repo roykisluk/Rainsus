@@ -142,6 +142,26 @@ final class ForecastTests: XCTestCase {
                     "drop.degreesign.slash", nil])
     XCTAssertEqual(s.days.indices.map { s.dayInitial($0) }, ["M", "T", "W", "T", "F", "S", "S"])
 
+    // with cloud cover (and humidity): a dry day is sun, sun and cloud, or cloud; rain keeps its words, with the sun
+    // behind it under 60% cloud, except heavy rain; 90% on the 20th changes nothing (no source covers it)
+    var g = f
+    let share: [Int: Double] = [14: 10, 15: 40, 16: 10, 17: 30, 18: 80, 19: 90, 20: 90]
+    g.cloud = (0..<13).map { _ in keys.map { k in share[Int(k.dropFirst(8).prefix(2))!] } }
+    g.cloud[0] = g.cloud[0].map { _ in nil }                                  // a model without it: the mean of the rest
+    g.humidity = (0..<13).map { r in time.map { _ in r < 6 ? 40 : 60 } }
+    let c = Summary(g)
+    XCTAssertEqual(c.cloudDay, [10, 40, 10, 30, 80, 90, 90])
+    XCTAssertEqual(c.days.indices.map { c.daySymbol($0) },
+                   ["sun.max", "cloud.sun", "cloud.heavyrain", "cloud.sun.rain", "cloud.drizzle", "cloud", nil])
+    XCTAssertEqual(c.humidityNow, (6 * 40 + 7 * 60) / 13.0)
+    XCTAssertEqual(c.conditions, "Humidity 51% \u{00B7} Wind 0 km/h")
+    XCTAssertNil(s.humidityNow); XCTAssertEqual(s.cloudDay, Array(repeating: nil, count: 7))
+    XCTAssertEqual(s.conditions, "Wind 0 km/h")
+
+    let sky = Summary(Forecast.skySample)
+    XCTAssertEqual(sky.cloudDay.count, 7); XCTAssert(sky.cloudDay.allSatisfy { $0.map { (0...100).contains($0) } ?? false })
+    XCTAssertNotNil(sky.humidityNow)
+
     let sample = Summary(Forecast.sample)
     XCTAssertEqual(sample.high.count, 7); XCTAssertEqual(sample.low.count, 7)
     for (h, l) in zip(sample.high, sample.low) { XCTAssertGreaterThanOrEqual(h!, l!) }

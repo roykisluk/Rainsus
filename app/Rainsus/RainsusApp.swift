@@ -6,7 +6,8 @@ import RainsusCore
   var body: some Scene {
     WindowGroup {
       #if DEBUG
-      if CommandLine.arguments.contains("-widgets") { WidgetGallery() } else { screen }
+      if CommandLine.arguments.contains("-widgets") { WidgetGallery() }
+      else if CommandLine.arguments.contains("-widgets-sky") { SkyGallery() } else { screen }
       #else
       screen
       #endif

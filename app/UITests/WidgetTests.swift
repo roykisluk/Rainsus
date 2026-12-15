@@ -26,6 +26,17 @@ final class WidgetTests: XCTestCase {
     add(shot)
   }
 
+  /// The large widget on the recording with cloud cover and humidity: its conditions line is there.
+  func testSkyLarge() throws {
+    let app = XCUIApplication()
+    app.launchArguments = ["-widgets-sky"]
+    app.launch()
+    XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Humidity '")).firstMatch.waitForExistence(timeout: 10))
+    let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
   /// The lock-screen widget's first line (LockWidget: `.headline`, 2 lines, scaled down to 0.6 at most) holds every
   /// headline the page can give, the hour included, in about 150 points: each fixture's, and the long forms.
   func testLockHeadlineFits() throws {

@@ -282,3 +282,13 @@ in short below). Later tasks add their commands here.
   a sun; heavy rain needs ≥ 50% chance and ≥ 20 mm. *Found working:* on the iOS 27.2 simulator the large size is
   page 3 of the gallery's size pager (two `swipeLeft`s); XCUITest reaches Edit → Customize → Default/Dark/Clear/
   Tinted on Springboard; `simctl io screenshot` needs the simulator booted (xcodebuild shuts down one it booted).
+- **2026-12-15 — large widget: sun/cloud icons and a conditions line (the person's decision).** The app's Open-Meteo
+  request now also asks `cloud_cover,relative_humidity_2m` (the page's request, `public/` and `functions/` are
+  unchanged; `Source.swift`, `tools/record.sh` and the URL test follow). `Forecast.cloud`/`humidity` hold the 13
+  models' rows (empty on an older cache); `Summary.cloudDay` is the mean over a date's stamps, `humidityNow` the mean
+  now. `daySymbol`: rain words as before, with the sun behind the rain under 60% cloud (not heavy rain); a dry day is
+  `sun.max` under 20%, `cloud.sun` under 60%, else `cloud`; no cloud data keeps the dry drop. `conditions` is the line
+  "Humidity N% · Wind N km/h" under the temperature (mean of the models; wind is `wind[0]`). Not added: feels-like,
+  per-day wind. *Trap:* re-recording `Data/sample` would break the hard-coded dates, every fixture variant and the
+  gallery's words, so a second recording, `Data/sample-sky` (`Forecast.skySample`, recorded with `tools/record.sh`),
+  feeds the launch argument `-widgets-sky` and `WidgetTests.testSkyLarge`; the page-answer fixtures are untouched.

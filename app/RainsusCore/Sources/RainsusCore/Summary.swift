@@ -98,6 +98,10 @@ public struct Summary: Sendable {
   public let temp, wind, gusts: [Double?]
   /// per day of `days`: the highest and lowest mean of the sources at the stamps of its date (nil: none)
   public let high, low: [Double?]
+  /// per day of `days`: the mean cloud cover (%) of the models at the stamps of its date (nil: no model has any)
+  public let cloudDay: [Double?]
+  /// the mean of the models now (stamp 0): relative humidity (%), nil when none has it
+  public let humidityNow: Double?
   /// "", or the page's line when IMS did not answer
   public let status: String
   /// the keys of stamps 0...last
@@ -126,6 +130,9 @@ public struct Summary: Sendable {
     let t = f.temp[0].indices.map { i in mean(f.temp.map { $0[i] }) }
     let byDay = d.map { x in f.keys.indices.filter { f.keys[$0].hasPrefix(x.date) }.compactMap { t[$0] } }
     high = byDay.map { $0.max() }; low = byDay.map { $0.min() }
+    let c = f.cloud.isEmpty ? [] : f.cloud[0].indices.map { i in mean(f.cloud.map { $0[i] }) }
+    cloudDay = d.map { x in mean(f.keys.indices.filter { f.keys[$0].hasPrefix(x.date) && $0 < c.count }.map { c[$0] }) }
+    humidityNow = f.humidity.isEmpty ? nil : mean(f.humidity.map { $0[0] })
     status = f.hasIMS ? "" : "IMS forecast not available right now; using the 13 models only."
   }
 
@@ -181,13 +188,23 @@ public struct Summary: Sendable {
   }
   /// The large widget's column head: "M" for Mon, Today's included.
   public func dayInitial(_ i: Int) -> String { String(weekday(days[i].date).prefix(1)) }
-  /// The large widget's day symbol (SF Symbols), from the day's rain only (there is no cloud data): nil when no source
-  /// covers it; heavy from 20 mm (the spell words' "Heavy rain"), rain from 50% chance, drizzle from 30% (a spell's
-  /// threshold), else a neutral dry symbol that claims no sunshine.
+  /// The large widget's day symbol (SF Symbols), from the day's rain and cloud: nil when no source covers the day.
+  /// Rain as before (heavy from 20 mm, rain from 50% chance, drizzle from 30%), shown with the sun behind it when the
+  /// day's mean cloud cover is under 60%; a dry day is sun under 20%, sun and cloud under 60%, else cloud. Without
+  /// cloud data a dry day is the neutral dry-drop symbol, which claims no weather.
   public func daySymbol(_ i: Int) -> String? {
     let x = days[i]
     guard x.n > 0, let mm = x.mm, let c = x.chance else { return nil }
-    return c >= 50 ? (mm >= 20 ? "cloud.heavyrain" : "cloud.rain") : c >= 30 ? "cloud.drizzle" : "drop.degreesign.slash"
+    let cloud = cloudDay[i], broken = cloud.map { $0 < 60 } ?? false
+    if c >= 50 { return mm >= 20 ? "cloud.heavyrain" : broken ? "cloud.sun.rain" : "cloud.rain" }
+    if c >= 30 { return broken ? "cloud.sun.rain" : "cloud.drizzle" }
+    guard let cloud else { return "drop.degreesign.slash" }
+    return cloud < 20 ? "sun.max" : cloud < 60 ? "cloud.sun" : "cloud"
+  }
+  /// "Humidity 54% · Wind 12 km/h", the models' mean now; a part without data is left out, nil when both are.
+  public var conditions: String? {
+    let parts = [humidityNow.map { "Humidity \(fixed($0))%" }, wind[0].map { "Wind \(fixed($0)) km/h" }].compactMap { $0 }
+    return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
   }
   /// "Wed: 8.1 mm, 79% chance, 11 of 14 sources agree"
   public func dayReadout(_ i: Int) -> String {
