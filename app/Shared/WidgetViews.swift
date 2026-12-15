@@ -191,15 +191,16 @@ struct WeekColumns: View {
 }
 
 /// The rain widget's charts: a bar an hour for the next 24, from `value` (mm or %), the hours the sources split on
-/// paler. The axis names the hour every 6 hours.
+/// paler. The axis names the hour every `every` hours: as often as the width lets the labels stand apart.
 struct HourChart: View {
   let title: String, unit: String
   let hours: [(hour: String, mm: Double, chance: Double, agree: Bool)]
   let percent: Bool
+  var every = 2
   var body: some View {
     let value = { (h: (hour: String, mm: Double, chance: Double, agree: Bool)) in percent ? h.chance : h.mm }
     let top = percent ? 100 : max(1, (hours.map(value).max() ?? 0).rounded(.up))
-    let ticks = hours.indices.filter { (Int(hours[$0].hour.prefix(2)) ?? 1) % 6 == 0 }
+    let ticks = hours.indices.filter { (Int(hours[$0].hour.prefix(2)) ?? 1) % every == 0 }
     VStack(alignment: .leading, spacing: 2) {
       (Text(title).fontWeight(.semibold) + Text(" \(unit)").foregroundStyle(.secondary)).font(.caption)
       Chart {
@@ -261,8 +262,8 @@ struct RainMediumWidget: View {
       if let summary {
         let hours = summary.rainHours()
         HStack(spacing: 10) {
-          HourChart(title: "Rain", unit: "mm/h", hours: hours, percent: false)
-          HourChart(title: "Chance", unit: "%", hours: hours, percent: true)
+          HourChart(title: "Rain", unit: "mm/h", hours: hours, percent: false, every: 3)
+          HourChart(title: "Chance", unit: "%", hours: hours, percent: true, every: 3)
         }
       } else {
         NoForecast(fetched: fetched)

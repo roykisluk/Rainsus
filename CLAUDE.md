@@ -321,3 +321,6 @@ in short below). Later tasks add their commands here.
   ratio is for categories); `RectangleMark(xStart:xEnd:yStart:yEnd:)` does. The gallery `-widgets-rain` starts the
   recording 6 hours before its first rain, since the next 24 hours of a later recording can be dry. The new widget has to
   be added on the phone by hand (Edit Home Screen, "Rain, next 24 hours").
+- **2026-12-15 — the rain widget's hour labels (the person's request: as many as fit).** `HourChart(every:)`: large every
+  2 hours (12 labels, apart), medium every 3 (8 labels; in the Chance chart they almost touch). Every hour does not fit:
+  24 two-digit labels need about twice the large chart's width. Checked in `testRainWidgets`'s screenshot.
