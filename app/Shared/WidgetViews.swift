@@ -51,7 +51,7 @@ struct TopRow: View {
   let now: Date
   var body: some View {
     HStack {
-      Text(place.name).lineLimit(1).minimumScaleFactor(0.7)
+      Text(place.title).lineLimit(1).minimumScaleFactor(0.7)
       Spacer(minLength: 4)
       if let fetched { Text(clock(fetched, at: now)) }
     }
@@ -115,7 +115,7 @@ struct MediumWidget: View {
 
 /// The large size: the place, the temperature now and the headline, then a column a day: the weekday's initial, a
 /// symbol from the day's rain, the high and the low with a bar between them on the week's range, and the chance, its
-/// drop filled where the sources agree and outlined where they split.
+/// drop filled where the sources agree and outlined where they split, and the day's rain in mm under it (the number alone: seven "x mm" do not fit side by side).
 struct LargeWidget: View {
   let place: Place
   let summary: Summary?
@@ -127,7 +127,7 @@ struct LargeWidget: View {
       if let summary {
         Text(degrees(summary.temp[0])).font(.system(size: 44, weight: .semibold)).lineLimit(1)
         if let line = summary.conditions { Text(line).font(.footnote).foregroundStyle(.secondary).lineLimit(1) }
-        Text(summary.headline.joined(separator: " ")).font(.subheadline.weight(.semibold)).lineLimit(2)
+        Text(summary.headline[0]).font(.subheadline.weight(.semibold)).lineLimit(2)   // not the "Heaviest" line
         Spacer(minLength: 6)
         WeekColumns(summary: summary)
       } else {
@@ -187,6 +187,7 @@ struct WeekColumns: View {
             if day.n > 0 { Image(systemName: day.agree ? "drop.fill" : "drop").font(.system(size: 8)).foregroundStyle(Theme.rain) }
             Text(summary.dayColumn(i).chance)
           }
+          Text(day.n > 0 ? mmText(day.mm) : "\u{2013}").font(.caption2).foregroundStyle(.secondary)
         }
         .font(.caption)
         .lineLimit(1)

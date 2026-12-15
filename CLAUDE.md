@@ -304,3 +304,9 @@ in short below). Later tasks add their commands here.
   lapse the app and its widget stop opening; the next successful run brings them back (the design's "Weekly
   reinstall"); under 3 days left a failed run shows a notification.
 
+- **2026-12-15 — the person's changes to the large widget and the names.** The widget's headline is the first line only
+  ("Rain from…"; the "Heaviest…" line stays on the app's screen and the medium widget), each day column has its rain in
+  mm under the chance, and places show IMS's English name (`Place.en`, recorded by `tools/record.sh places` from
+  `/en/locations_info`, joined on the id; `Place.title` is English, else Hebrew; the picker's search matches both).
+  The UI tests' `home` and picker target are English now. *Trap:* IMS timed out for minutes at one point (every endpoint), then answered; `record.sh places` now writes
+  a temporary file and moves it over `places.json` only when both answers came.

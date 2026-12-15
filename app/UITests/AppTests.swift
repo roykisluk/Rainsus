@@ -16,7 +16,7 @@ final class AppTests: XCTestCase {
       .appendingPathComponent("../RainsusCore/Tests/RainsusCoreTests/Fixtures/sample/expected.json")
     return try! JSONDecoder().decode(Expected.self, from: Data(contentsOf: url))
   }()
-  let home = "תל-אביב, חוף"  // Places.home; the UI tests do not link RainsusCore
+  let home = "Tel Aviv Coast"  // Places.home; the UI tests do not link RainsusCore
 
   func launch() -> XCUIApplication {
     let app = XCUIApplication()
@@ -71,7 +71,7 @@ final class AppTests: XCTestCase {
   }
 
   func testPlacePicker() {
-    let app = launch(), target = "באר שבע"
+    let app = launch(), target = "Beer Sheva"
     let place = app.buttons["place"]
     XCTAssertTrue(place.waitForExistence(timeout: 10))
     XCTAssertEqual(place.label, home)
@@ -79,7 +79,7 @@ final class AppTests: XCTestCase {
     let search = app.searchFields.firstMatch
     XCTAssertTrue(search.waitForExistence(timeout: 5), "no search field")
     search.tap()
-    search.typeText(String(target.prefix(3)))
+    search.typeText(String(target.prefix(4)))
     let row = app.buttons[target]
     XCTAssertTrue(row.waitForExistence(timeout: 5), "the search did not find \(target)")
     shot("screen-places")

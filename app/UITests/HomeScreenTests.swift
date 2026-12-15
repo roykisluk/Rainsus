@@ -3,7 +3,7 @@ import XCTest
 /// The real home screen: adds the widget (unless an earlier run left one) and waits for its place and its first line.
 /// Reaches the network through the widget; not part of the hook.
 final class HomeScreenTests: XCTestCase {
-  let home = "תל-אביב, חוף"  // Places.home; the UI tests do not link RainsusCore
+  let home = "Tel Aviv Coast"  // Places.home; the UI tests do not link RainsusCore
 
   func testWidgetOnHomeScreen() {
     let app = XCUIApplication()

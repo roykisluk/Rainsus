@@ -1,7 +1,16 @@
 import Foundation
 
 /// One of IMS's forecast points.
-public struct Place: Codable, Hashable, Identifiable, Sendable { public let id, name: String; public let lat, lon: Double }
+public struct Place: Codable, Hashable, Identifiable, Sendable {
+  public let id, name: String
+  /// IMS's English name, when it has one
+  public let en: String?
+  public let lat, lon: Double
+  /// What the app and widget show: the English name if there is one, else the Hebrew.
+  public var title: String { en ?? name }
+  /// A search matches either name.
+  public func matches(_ s: String) -> Bool { name.contains(s) || (en?.localizedCaseInsensitiveContains(s) ?? false) }
+}
 
 public enum Places {
   /// Data/places.json, in the Hebrew alphabet's order, as the page lists them.

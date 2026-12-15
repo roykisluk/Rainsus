@@ -29,10 +29,10 @@ struct PlacePicker: View {
           if let problem { Text(problem).font(.footnote).foregroundStyle(.secondary) }
         }
         Section {
-          ForEach(search.isEmpty ? Places.all : Places.all.filter { $0.name.contains(search) }) { p in
+          ForEach(search.isEmpty ? Places.all : Places.all.filter { $0.matches(search) }) { p in
             Button { pick(p) } label: {
               HStack {
-                Text(p.name).foregroundStyle(.primary)
+                Text(p.title).foregroundStyle(.primary)
                 Spacer()
                 if p == model.place { Image(systemName: "checkmark").foregroundStyle(.tint) }
               }

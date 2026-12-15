@@ -16,9 +16,9 @@ struct ForecastScreen: View {
         HStack(spacing: 12) {
           Text("Rainsus").font(.title3.bold())
           Button { picking = true } label: {
-            HStack(spacing: 4) { Text(model.place.name); Image(systemName: "chevron.down").imageScale(.small) }
+            HStack(spacing: 4) { Text(model.place.title); Image(systemName: "chevron.down").imageScale(.small) }
           }
-          .accessibilityLabel(model.place.name)
+          .accessibilityLabel(model.place.title)
           .accessibilityIdentifier("place")
         }
         status

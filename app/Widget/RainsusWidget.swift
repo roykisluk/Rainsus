@@ -11,11 +11,11 @@ struct PlaceEntity: AppEntity {
   let id: String
   let name: String
   var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
-  init(_ p: Place) { id = p.id; name = p.name }
+  init(_ p: Place) { id = p.id; name = p.title }
 }
 struct PlaceQuery: EntityStringQuery {
   func entities(for ids: [String]) async throws -> [PlaceEntity] { ids.compactMap { Places.find($0) }.map(PlaceEntity.init) }
-  func entities(matching s: String) async throws -> [PlaceEntity] { Places.all.filter { $0.name.contains(s) }.map(PlaceEntity.init) }
+  func entities(matching s: String) async throws -> [PlaceEntity] { Places.all.filter { $0.matches(s) }.map(PlaceEntity.init) }
   func suggestedEntities() async throws -> [PlaceEntity] { Places.all.map(PlaceEntity.init) }
   func defaultResult() async -> PlaceEntity? { PlaceEntity(Places.home) }
 }

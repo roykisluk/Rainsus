@@ -2,1050 +2,1225 @@
   {
     "id": "1",
     "name": "ירושלים",
+    "en": "Jerusalem",
     "lat": 31.7780,
     "lon": 35.2000
   },
   {
     "id": "2",
     "name": "תל-אביב, חוף",
+    "en": "Tel Aviv Coast",
     "lat": 32.0821,
     "lon": 34.7802
   },
   {
     "id": "3",
     "name": "חיפה",
+    "en": "Haifa",
     "lat": 32.7900,
     "lon": 34.9900
   },
   {
     "id": "4",
     "name": "ראשון לציון",
+    "en": "Rishon le Zion",
     "lat": 31.9640,
     "lon": 34.8040
   },
   {
     "id": "5",
     "name": "פתח תקווה",
+    "en": "Petah Tiqva",
     "lat": 32.0869,
     "lon": 34.8882
   },
   {
     "id": "6",
     "name": "אשדוד",
+    "en": "Ashdod",
     "lat": 31.8011,
     "lon": 34.6410
   },
   {
     "id": "7",
     "name": "נתניה",
+    "en": "Netania",
     "lat": 32.3285,
     "lon": 34.8565
   },
   {
     "id": "8",
     "name": "באר שבע",
+    "en": "Beer Sheva",
     "lat": 31.2497,
     "lon": 34.7997
   },
   {
     "id": "9",
     "name": "בני ברק",
+    "en": "Bnei Brak",
     "lat": 32.0868,
     "lon": 34.8363
   },
   {
     "id": "10",
     "name": "חולון",
+    "en": "Holon",
     "lat": 32.0171,
     "lon": 34.7688
   },
   {
     "id": "11",
     "name": "רמת גן",
+    "en": "Ramat Gan",
     "lat": 32.0822,
     "lon": 34.8141
   },
   {
     "id": "12",
     "name": "אשקלון",
+    "en": "Asheqelon",
     "lat": 31.6654,
     "lon": 34.5638
   },
   {
     "id": "13",
     "name": "רחובות",
+    "en": "Rehovot",
     "lat": 31.8982,
     "lon": 34.8085
   },
   {
     "id": "14",
     "name": "בת ים",
+    "en": "Bat Yam",
     "lat": 32.0161,
     "lon": 34.7413
   },
   {
     "id": "15",
     "name": "בית שמש",
+    "en": "Bet Shemesh",
     "lat": 31.7498,
     "lon": 34.9864
   },
   {
     "id": "16",
     "name": "כפר סבא",
+    "en": "Kfar Sava",
     "lat": 32.1726,
     "lon": 34.9080
   },
   {
     "id": "17",
     "name": "הרצליה",
+    "en": "Herzliya",
     "lat": 32.1643,
     "lon": 34.8423
   },
   {
     "id": "18",
     "name": "חדרה",
+    "en": "Hadera",
     "lat": 32.4351,
     "lon": 34.9136
   },
   {
     "id": "19",
     "name": "מודיעין-מכבים-רעות",
+    "en": "Modiin",
     "lat": 31.8960,
     "lon": 35.0199
   },
   {
     "id": "20",
     "name": "רמלה",
+    "en": "Ramla",
     "lat": 31.9308,
     "lon": 34.8686
   },
   {
     "id": "21",
     "name": "רעננה",
+    "en": "Raanana",
     "lat": 32.1807,
     "lon": 34.8709
   },
   {
     "id": "22",
     "name": "מודיעין עילית",
+    "en": "Modiin Illit",
     "lat": 31.9330,
     "lon": 35.0431
   },
   {
     "id": "23",
     "name": "רהט",
+    "en": "Rahat",
     "lat": 31.3921,
     "lon": 34.7581
   },
   {
     "id": "24",
     "name": "הוד השרון",
+    "en": "Hod Hasharon",
     "lat": 32.1555,
     "lon": 34.8975
   },
   {
     "id": "25",
     "name": "גבעתיים",
+    "en": "Givatayim",
     "lat": 32.0686,
     "lon": 34.8078
   },
   {
     "id": "26",
     "name": "קריית אתא",
+    "en": "Kiryat Ata",
     "lat": 32.8051,
     "lon": 35.1056
   },
   {
     "id": "27",
     "name": "נהריה",
+    "en": "Nahariya",
     "lat": 33.0070,
     "lon": 35.0979
   },
   {
     "id": "28",
     "name": "ביתר עילית",
+    "en": "Beitar Illit",
     "lat": 31.6977,
     "lon": 35.1205
   },
   {
     "id": "29",
     "name": "אום אל-פחם",
+    "en": "Um al-Fahm",
     "lat": 32.5165,
     "lon": 35.1517
   },
   {
     "id": "30",
     "name": "קריית גת",
+    "en": "Kiryat Gat",
     "lat": 31.6086,
     "lon": 34.7718
   },
   {
     "id": "31",
     "name": "אילת",
+    "en": "Eilat",
     "lat": 29.5552,
     "lon": 34.9511
   },
   {
     "id": "32",
     "name": "ראש העין",
+    "en": "Rosh Haayin",
     "lat": 32.0970,
     "lon": 34.9443
   },
   {
     "id": "33",
     "name": "עפולה",
+    "en": "Afula",
     "lat": 32.6094,
     "lon": 35.2901
   },
   {
     "id": "34",
     "name": "נס ציונה",
+    "en": "Nes-Ziona",
     "lat": 31.9288,
     "lon": 34.8010
   },
   {
     "id": "35",
     "name": "עכו",
+    "en": "Akko",
     "lat": 32.9249,
     "lon": 35.0713
   },
   {
     "id": "36",
     "name": "אלעד",
+    "en": "Elad",
     "lat": 32.0492,
     "lon": 34.9487
   },
   {
     "id": "37",
     "name": "רמת השרון",
+    "en": "Ramat Hasharon",
     "lat": 32.1436,
     "lon": 34.8435
   },
   {
     "id": "38",
     "name": "כרמיאל",
+    "en": "Karmiel",
     "lat": 32.9205,
     "lon": 35.3033
   },
   {
     "id": "39",
     "name": "יבנה",
+    "en": "Yavneh",
     "lat": 31.8736,
     "lon": 34.7452
   },
   {
     "id": "40",
     "name": "טבריה",
+    "en": "Tiberias",
     "lat": 32.7920,
     "lon": 35.5390
   },
   {
     "id": "41",
     "name": "טייבה",
+    "en": "Tayibe",
     "lat": 32.2693,
     "lon": 35.0054
   },
   {
     "id": "42",
     "name": "קריית מוצקין",
+    "en": "Kiryat Motzkin",
     "lat": 32.8321,
     "lon": 35.0735
   },
   {
     "id": "43",
     "name": "שפרעם",
+    "en": "Shfaram",
     "lat": 32.8051,
     "lon": 35.1707
   },
   {
     "id": "44",
     "name": "נוף הגליל",
+    "en": "Nof Hagalil",
     "lat": 32.7086,
     "lon": 35.3169
   },
   {
     "id": "45",
     "name": "קריית ים",
+    "en": "Kiryat Yam",
     "lat": 32.8438,
     "lon": 35.0671
   },
   {
     "id": "46",
     "name": "קריית ביאליק",
+    "en": "Kiryat Bialik",
     "lat": 32.8312,
     "lon": 35.0821
   },
   {
     "id": "47",
     "name": "קריית אונו",
+    "en": "Kiryat Ono",
     "lat": 32.0598,
     "lon": 34.8554
   },
   {
     "id": "48",
     "name": "מעלה אדומים",
+    "en": "Maale Adumim",
     "lat": 31.7788,
     "lon": 35.2989
   },
   {
     "id": "49",
     "name": "אור יהודה",
+    "en": "Or Yehuda",
     "lat": 32.0300,
     "lon": 34.8460
   },
   {
     "id": "50",
     "name": "צפת",
+    "en": "Zefat",
     "lat": 32.9707,
     "lon": 35.4959
   },
   {
     "id": "51",
     "name": "נתיבות",
+    "en": "Netivot",
     "lat": 31.4257,
     "lon": 34.5949
   },
   {
     "id": "52",
     "name": "דימונה",
+    "en": "Dimona",
     "lat": 31.0654,
     "lon": 35.0320
   },
   {
     "id": "53",
     "name": "טמרה",
+    "en": "Tamra ",
     "lat": 32.8511,
     "lon": 35.2070
   },
   {
     "id": "54",
     "name": "סח'נין",
+    "en": "Sakhnin",
     "lat": 32.8664,
     "lon": 35.2936
   },
   {
     "id": "55",
     "name": "יהוד-מונסון",
+    "en": "Yehud-Monosson",
     "lat": 32.0328,
     "lon": 34.8820
   },
   {
     "id": "56",
     "name": "באקה אל גרבייה",
+    "en": "Baka al-Gharbiya",
     "lat": 32.4118,
     "lon": 35.0380
   },
   {
     "id": "57",
     "name": "אופקים",
+    "en": "Ofakim",
     "lat": 31.3149,
     "lon": 34.6208
   },
   {
     "id": "58",
     "name": "גבעת שמואל",
+    "en": "Givat Shmuel",
     "lat": 32.0769,
     "lon": 34.8480
   },
   {
     "id": "59",
     "name": "טירה",
+    "en": "Tira",
     "lat": 32.2341,
     "lon": 34.9545
   },
   {
     "id": "60",
     "name": "ערד",
+    "en": "Arad",
     "lat": 31.2558,
     "lon": 35.2122
   },
   {
     "id": "61",
     "name": "מגדל העמק",
+    "en": "Migdal Haemek",
     "lat": 32.6780,
     "lon": 35.2390
   },
   {
     "id": "62",
     "name": "שדרות",
+    "en": "Sderot",
     "lat": 31.5240,
     "lon": 34.6006
   },
   {
     "id": "63",
     "name": "עראבה",
+    "en": "Araba",
     "lat": 32.8510,
     "lon": 35.3384
   },
   {
     "id": "64",
     "name": "נשר",
+    "en": "Nesher",
     "lat": 32.7707,
     "lon": 35.0448
   },
   {
     "id": "65",
     "name": "קריית שמונה",
+    "en": "Kiryat Shmona",
     "lat": 33.2094,
     "lon": 35.5696
   },
   {
     "id": "66",
     "name": "יקנעם עילית",
+    "en": "Yokneam Illit",
     "lat": 32.6599,
     "lon": 35.1100
   },
   {
     "id": "67",
     "name": "כפר קאסם",
+    "en": "Kafr Qassem",
     "lat": 32.1142,
     "lon": 34.9771
   },
   {
     "id": "68",
     "name": "כפר יונה",
+    "en": "Kfar Yona",
     "lat": 32.3188,
     "lon": 34.9362
   },
   {
     "id": "69",
     "name": "קלנסווה",
+    "en": "Qalansawa",
     "lat": 32.2855,
     "lon": 34.9830
   },
   {
     "id": "70",
     "name": "קריית מלאכי",
+    "en": "Kiryat Malachi",
     "lat": 31.7320,
     "lon": 34.7406
   },
   {
     "id": "71",
     "name": "מעלות-תרשיחא",
+    "en": "Maalot-Tarshiha",
     "lat": 33.0161,
     "lon": 35.2745
   },
   {
     "id": "72",
     "name": "טירת כרמל",
+    "en": "Tirat Carmel",
     "lat": 32.7616,
     "lon": 34.9723
   },
   {
     "id": "73",
     "name": "אריאל",
+    "en": "Ariel",
     "lat": 32.1044,
     "lon": 35.1710
   },
   {
     "id": "74",
     "name": "אור עקיבא",
+    "en": "Or Akiva",
     "lat": 32.5081,
     "lon": 34.9176
   },
   {
     "id": "75",
     "name": "בית שאן",
+    "en": "Bet Shean",
     "lat": 32.4982,
     "lon": 35.5039
   },
   {
     "id": "76",
     "name": "מצפה רמון",
+    "en": "Mizpe Ramon",
     "lat": 30.6095,
     "lon": 34.8011
   },
   {
     "id": "77",
     "name": "לוד",
+    "en": "Lod",
     "lat": 31.9481,
     "lon": 34.8960
   },
   {
     "id": "78",
     "name": "נצרת",
+    "en": "Nazareth",
     "lat": 32.7005,
     "lon": 35.2956
   },
   {
     "id": "79",
     "name": "קצרין",
+    "en": "Qazrin",
     "lat": 32.9927,
     "lon": 35.6887
   },
   {
     "id": "80",
     "name": "עין גדי",
+    "en": "En Gedi",
     "lat": 31.4664,
     "lon": 35.3880
   },
   {
     "id": "81",
     "name": "גני תקווה",
+    "en": "Ganei Tikva",
     "lat": 32.0600,
     "lon": 34.8750
   },
   {
     "id": "82",
     "name": "באר יעקב",
+    "en": "Beer Yaakov",
     "lat": 31.9440,
     "lon": 34.8400
   },
   {
     "id": "83",
     "name": "מע'אר",
+    "en": "Maghar",
     "lat": 32.8870,
     "lon": 35.4120
   },
   {
     "id": "84",
     "name": "תל אביב-יפו",
+    "en": "Tel Aviv - Yafo",
     "lat": 32.1300,
     "lon": 34.8324
   },
   {
     "id": "200",
     "name": "מבצר נמרוד",
+    "en": "Nimrod Fortress",
     "lat": 33.2524,
     "lon": 35.7130
   },
   {
     "id": "201",
     "name": "נחל חרמון - בניאס",
+    "en": "Banias",
     "lat": 33.2486,
     "lon": 35.6951
   },
   {
     "id": "202",
     "name": "תל דן",
+    "en": "Tel Dan",
     "lat": 33.2459,
     "lon": 35.6483
   },
   {
     "id": "203",
     "name": "נחל שניר",
+    "en": "Snir Stream",
     "lat": 33.2364,
     "lon": 35.6234
   },
   {
     "id": "204",
     "name": "חרשת טל",
+    "en": "Horshat Tal ",
     "lat": 33.2191,
     "lon": 35.6322
   },
   {
     "id": "205",
     "name": "נחל עיון",
+    "en": "Ayun Stream",
     "lat": 33.2671,
     "lon": 35.5773
   },
   {
     "id": "206",
     "name": "חולה",
+    "en": "Hula",
     "lat": 33.0722,
     "lon": 35.5937
   },
   {
     "id": "207",
     "name": "תל חצור",
+    "en": "Tel Hazor",
     "lat": 33.0182,
     "lon": 35.5698
   },
   {
     "id": "208",
     "name": "אכזיב",
+    "en": "Akhziv",
     "lat": 33.0488,
     "lon": 35.1019
   },
   {
     "id": "209",
     "name": "מבצר יחיעם",
+    "en": "Yehiam Fortress",
     "lat": 32.9948,
     "lon": 35.2220
   },
   {
     "id": "210",
     "name": "ברעם",
+    "en": "Baram",
     "lat": 33.0441,
     "lon": 35.4142
   },
   {
     "id": "211",
     "name": "נחל עמוד",
+    "en": "Amud Stream",
     "lat": 32.9131,
     "lon": 35.4801
   },
   {
     "id": "212",
     "name": "כורזים",
+    "en": "Korazim",
     "lat": 32.9116,
     "lon": 35.5646
   },
   {
     "id": "213",
     "name": "כפר נחום",
+    "en": "Kfar Nahum",
     "lat": 32.8807,
     "lon": 35.5745
   },
   {
     "id": "214",
     "name": "מג'רסה",
+    "en": "Majrase ",
     "lat": 32.8932,
     "lon": 35.6192
   },
   {
     "id": "215",
     "name": "בריכת המשושים",
+    "en": "Meshushim Stream",
     "lat": 32.9371,
     "lon": 35.6611
   },
   {
     "id": "216",
     "name": "יהודיה",
+    "en": "Yehudiya ",
     "lat": 32.9412,
     "lon": 35.7041
   },
   {
     "id": "217",
     "name": "גמלא",
+    "en": "Gamla",
     "lat": 32.9052,
     "lon": 35.7469
   },
   {
     "id": "218",
     "name": "כורסי",
+    "en": "Kursi ",
     "lat": 32.8244,
     "lon": 35.6503
   },
   {
     "id": "219",
     "name": "חמת טבריה",
+    "en": "Hamat Tiberias",
     "lat": 32.7663,
     "lon": 35.5508
   },
   {
     "id": "220",
     "name": "ארבל",
+    "en": "Arbel",
     "lat": 32.8224,
     "lon": 35.4960
   },
   {
     "id": "221",
     "name": "עין אפק",
+    "en": "En Afek",
     "lat": 32.8475,
     "lon": 35.1120
   },
   {
     "id": "222",
     "name": "ציפורי",
+    "en": "Tzipori",
     "lat": 32.7533,
     "lon": 35.2784
   },
   {
     "id": "223",
     "name": "חי בר כרמל",
+    "en": "Hai-Bar Carmel",
     "lat": 32.7541,
     "lon": 35.0169
   },
   {
     "id": "224",
     "name": "פארק הכרמל",
+    "en": "Mount Carmel",
     "lat": 32.7372,
     "lon": 35.0355
   },
   {
     "id": "225",
     "name": "בית שערים",
+    "en": "Bet Shearim",
     "lat": 32.7021,
     "lon": 35.1309
   },
   {
     "id": "226",
     "name": "משמר הכרמל",
+    "en": "Mishmar HaCarmel ",
     "lat": 32.7255,
     "lon": 35.0131
   },
   {
     "id": "227",
     "name": "נחל מערות",
+    "en": "Nahal Me‘arot",
     "lat": 32.6712,
     "lon": 34.9664
   },
   {
     "id": "228",
     "name": "דור הבונים",
+    "en": "Dor-HaBonim",
     "lat": 32.6387,
     "lon": 34.9247
   },
   {
     "id": "229",
     "name": "תל מגידו",
+    "en": "Tel Megiddo",
     "lat": 32.5839,
     "lon": 35.1852
   },
   {
     "id": "230",
     "name": "כוכב הירדן",
+    "en": "Kokhav HaYarden",
     "lat": 32.5951,
     "lon": 35.5221
   },
   {
     "id": "231",
     "name": "מעיין חרוד",
+    "en": "Maayan Harod",
     "lat": 32.5493,
     "lon": 35.3559
   },
   {
     "id": "232",
     "name": "בית אלפא",
+    "en": "Bet Alpha",
     "lat": 32.5189,
     "lon": 35.4268
   },
   {
     "id": "233",
     "name": "גן השלושה",
+    "en": "Gan HaShlosha",
     "lat": 32.5061,
     "lon": 35.4461
   },
   {
     "id": "235",
     "name": "נחל תנינים",
+    "en": "Taninim Stream",
     "lat": 32.5449,
     "lon": 34.9154
   },
   {
     "id": "236",
     "name": "קיסריה",
+    "en": "Caesarea",
     "lat": 32.4960,
     "lon": 34.8918
   },
   {
     "id": "237",
     "name": "תל דור",
+    "en": "Tel Dor",
     "lat": 32.6204,
     "lon": 34.9209
   },
   {
     "id": "238",
     "name": "מרכז להצלת צבי ים",
+    "en": "Mikhmoret Sea Turtle",
     "lat": 32.4022,
     "lon": 34.8672
   },
   {
     "id": "239",
     "name": "בית ינאי",
+    "en": "Beit Yanai",
     "lat": 32.3872,
     "lon": 34.8648
   },
   {
     "id": "240",
     "name": "אפולוניה",
+    "en": "Apollonia",
     "lat": 32.1921,
     "lon": 34.8070
   },
   {
     "id": "241",
     "name": "אפק ירקון",
+    "en": "Mekorot HaYarkon",
     "lat": 32.1121,
     "lon": 34.9138
   },
   {
     "id": "242",
     "name": "פלמחים",
+    "en": "Palmahim",
     "lat": 31.9295,
     "lon": 34.6989
   },
   {
     "id": "243",
     "name": "קסטל",
+    "en": "Castel",
     "lat": 31.7964,
     "lon": 35.1446
   },
   {
     "id": "244",
     "name": "עין חמד",
+    "en": "En Hemed",
     "lat": 31.7968,
     "lon": 35.1259
   },
   {
     "id": "245",
     "name": "עיר דויד",
+    "en": "City of David",
     "lat": 31.7745,
     "lon": 35.2372
   },
   {
     "id": "246",
     "name": "מערת הנטיפים",
+    "en": "Me‘arat Soreq",
     "lat": 31.7556,
     "lon": 35.0214
   },
   {
     "id": "248",
     "name": "בית גוברין",
+    "en": "Bet Guvrin",
     "lat": 31.6055,
     "lon": 34.8968
   },
   {
     "id": "249",
     "name": "שער הגיא",
+    "en": "Sha’ar HaGai",
     "lat": 31.8148,
     "lon": 35.0237
   },
   {
     "id": "250",
     "name": "מגדל צדק",
+    "en": "Migdal Tsedek",
     "lat": 32.0811,
     "lon": 34.9572
   },
   {
     "id": "251",
     "name": "עין חניה",
+    "en": "Haniya Spring",
     "lat": 31.7439,
     "lon": 35.1561
   },
   {
     "id": "252",
     "name": "סבסטיה",
+    "en": "Sebastia",
     "lat": 32.2763,
     "lon": 35.1897
   },
   {
     "id": "253",
     "name": "הר גריזים",
+    "en": "Mount Gerizim",
     "lat": 32.1991,
     "lon": 35.2729
   },
   {
     "id": "254",
     "name": "נבי סמואל",
+    "en": "Nebi Samuel",
     "lat": 31.8329,
     "lon": 35.1815
   },
   {
     "id": "255",
     "name": "עין פרת",
+    "en": "En Prat",
     "lat": 31.8323,
     "lon": 35.3048
   },
   {
     "id": "256",
     "name": "עין מבוע",
+    "en": "En Mabo‘a",
     "lat": 31.8399,
     "lon": 35.3493
   },
   {
     "id": "257",
     "name": "קאסר אל-יהוד",
+    "en": "Qasr al-Yahud",
     "lat": 31.8413,
     "lon": 35.5286
   },
   {
     "id": "258",
     "name": "אכסניית השומרוני הטוב",
+    "en": "Good Samaritan",
     "lat": 31.8165,
     "lon": 35.3589
   },
   {
     "id": "259",
     "name": "מנזר אותימיוס",
+    "en": "Euthymius Monastery",
     "lat": 31.7922,
     "lon": 35.3363
   },
   {
     "id": "261",
     "name": "קומראן",
+    "en": "Qumran",
     "lat": 31.7419,
     "lon": 35.4622
   },
   {
     "id": "262",
     "name": "עיינות צוקים",
+    "en": "Enot Tsukim",
     "lat": 31.7170,
     "lon": 35.4526
   },
   {
     "id": "263",
     "name": "הרודיון",
+    "en": "Herodium",
     "lat": 31.6650,
     "lon": 35.2412
   },
   {
     "id": "264",
     "name": "תל חברון",
+    "en": "Tel Hebron",
     "lat": 31.5244,
     "lon": 35.1008
   },
   {
     "id": "267",
     "name": "מצדה",
+    "en": "Masada ",
     "lat": 31.3125,
     "lon": 35.3635
   },
   {
     "id": "268",
     "name": "תל ערד",
+    "en": "Tel Arad",
     "lat": 31.2776,
     "lon": 35.1258
   },
   {
     "id": "269",
     "name": "תל באר שבע",
+    "en": "Tel Beer Sheva",
     "lat": 31.2453,
     "lon": 34.8403
   },
   {
     "id": "270",
     "name": "אשכול",
+    "en": "Eshkol",
     "lat": 31.3091,
     "lon": 34.4926
   },
   {
     "id": "271",
     "name": "ממשית",
+    "en": "Mamshit",
     "lat": 31.0256,
     "lon": 35.0651
   },
   {
     "id": "272",
     "name": "שבטה",
+    "en": "Shivta",
     "lat": 30.8808,
     "lon": 34.6289
   },
   {
     "id": "273",
     "name": "קבר בן גוריון",
+    "en": "Ben-Gurion’s Tomb",
     "lat": 30.8483,
     "lon": 34.7820
   },
   {
     "id": "274",
     "name": "עין עבדת",
+    "en": "En Avdat",
     "lat": 30.8237,
     "lon": 34.7612
   },
   {
     "id": "275",
     "name": "עבדת",
+    "en": "Avdat",
     "lat": 30.7927,
     "lon": 34.7749
   },
   {
     "id": "277",
     "name": "חי בר יטבתה",
+    "en": "Hay-Bar Yotvata",
     "lat": 29.8691,
     "lon": 35.0430
   },
   {
     "id": "278",
     "name": "חוף האלמוגים",
+    "en": "Coral Beach",
     "lat": 29.5082,
     "lon": 34.9214
   },
   {
     "id": "613",
     "name": "תל יוסף",
+    "en": "Tel Yosef",
     "lat": 32.5572,
     "lon": 35.3625
   },
   {
     "id": "702",
     "name": "גלגל",
+    "en": "Gilgal",
     "lat": 31.9973,
     "lon": 35.4511
   },
   {
     "id": "703",
     "name": "מעלה גילבוע",
+    "en": "Maale Gilboa",
     "lat": 32.4800,
     "lon": 35.4200
   },
   {
     "id": "704",
     "name": "רמון-חי רמון",
+    "en": "Makhtesh Ramon",
     "lat": 30.6216,
     "lon": 34.9300
   },
   {
     "id": "705",
     "name": "נאות סמדר",
+    "en": "Neot Semadar",
     "lat": 30.0508,
     "lon": 35.0274
   },
   {
     "id": "706",
     "name": "הקניון האדום",
+    "en": "Red Canyon",
     "lat": 29.6813,
     "lon": 34.8755
   },
   {
     "id": "707",
     "name": "חצבה",
+    "en": "Hazeva",
     "lat": 30.7658,
     "lon": 35.2811
   },
   {
     "id": "708",
     "name": "ברוכין",
+    "en": "Bruchin",
     "lat": 32.0822,
     "lon": 35.0941
   },
   {
     "id": "709",
     "name": "איתמר",
+    "en": "Itamar",
     "lat": 32.1747,
     "lon": 35.3091
   },
   {
     "id": "710",
     "name": "טל מנשה",
+    "en": "Tal Menashe",
     "lat": 32.4831,
     "lon": 35.1607
   },
   {
     "id": "711",
     "name": "ראש צורים",
+    "en": "Rosh Zorim",
     "lat": 31.6678,
     "lon": 35.1253
   },
   {
     "id": "712",
     "name": "נוקדים",
+    "en": "Nokdim",
     "lat": 31.6453,
     "lon": 35.2441
   },
   {
     "id": "713",
     "name": "קרית ארבע",
+    "en": "Qiryat Arba",
     "lat": 31.5292,
     "lon": 35.1169
   },
   {
     "id": "714",
     "name": "סוסיא",
+    "en": "Sosia",
     "lat": 31.4045,
     "lon": 35.1040
   },
   {
     "id": "715",
     "name": "נגוהות",
+    "en": "Negohot",
     "lat": 31.4931,
     "lon": 34.9833
   },
   {
     "id": "717",
     "name": "הר חרמון",
+    "en": "Mount Hermon",
     "lat": 33.3296,
     "lon": 35.7845
   },
   {
     "id": "718",
     "name": "מבשרת ציון",
+    "en": "Mevaseret Zion",
     "lat": 31.7985,
     "lon": 35.1458
   },
   {
     "id": "719",
     "name": "פרדס חנה-כרכור",
+    "en": "Pardes Hanna-Karkur",
     "lat": 32.4768,
     "lon": 34.9760
   }

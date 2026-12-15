@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Records public weather data for the app's package and tests. Run from anywhere.
-#   tools/record.sh places            writes the 175 IMS forecast points to the package's places.json
+#   tools/record.sh places            writes the 175 IMS forecast points (Hebrew and English names) to the package's places.json
 #   tools/record.sh <folder> <id>     writes <folder>/open-meteo.json and <folder>/ims.json for place <id>, as received
 # The Open-Meteo address is the one load() in public/index.html builds plus the app's own cloud_cover and relative_humidity_2m.
 set -euo pipefail
@@ -8,8 +8,10 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 places=$root/app/RainsusCore/Sources/RainsusCore/Data/places.json
 if [ "${1:-}" = places ]; then
   mkdir -p "$(dirname "$places")"
+  en=$(mktemp); curl -fsS https://ims.gov.il/en/locations_info | jq '[.data[] | {key: .lid, value: .name}] | from_entries' > "$en"
   curl -fsS https://ims.gov.il/he/locations_info \
-    | jq '[.data[] | {id: .lid, name, lat: (.lat|tonumber), lon: (.lon|tonumber)}] | sort_by(.id|tonumber)' > "$places"
+    | jq --slurpfile en "$en" '[.data[] | {id: .lid, name, en: $en[0][.lid], lat: (.lat|tonumber), lon: (.lon|tonumber)}] | sort_by(.id|tonumber)' > "$places.new"
+  mv "$places.new" "$places"; rm -f "$en"
   echo "$(jq length "$places") places in $places"
   exit 0
 fi
