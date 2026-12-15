@@ -96,6 +96,8 @@ public struct Summary: Sendable {
   public let days: [Day]
   /// the mean of the sources, at stamps 0...last
   public let temp, wind, gusts: [Double?]
+  /// per day of `days`: the highest and lowest mean of the sources at the stamps of its date (nil: none)
+  public let high, low: [Double?]
   /// "", or the page's line when IMS did not answer
   public let status: String
   /// the keys of stamps 0...last
@@ -120,6 +122,10 @@ public struct Summary: Sendable {
       d.removeLast()
     }
     days = d
+    // temperature is a point: a stamp counts on its own date, over all stamps (the hourly side stops at 120)
+    let t = f.temp[0].indices.map { i in mean(f.temp.map { $0[i] }) }
+    let byDay = d.map { x in f.keys.indices.filter { f.keys[$0].hasPrefix(x.date) }.compactMap { t[$0] } }
+    high = byDay.map { $0.max() }; low = byDay.map { $0.min() }
     status = f.hasIMS ? "" : "IMS forecast not available right now; using the 13 models only."
   }
 
@@ -172,6 +178,16 @@ public struct Summary: Sendable {
     let x = days[i], top = max(5, days.map { $0.mm ?? 0 }.max() ?? 0)
     return (dayLabel(i), x.n > 0 ? mmText(x.mm) + " mm" : "–", x.n > 0 ? fixed(x.chance) + "%" : "–",
             x.mm.flatMap { $0 >= 0.05 ? $0 / top : nil })
+  }
+  /// The large widget's column head: "M" for Mon, Today's included.
+  public func dayInitial(_ i: Int) -> String { String(weekday(days[i].date).prefix(1)) }
+  /// The large widget's day symbol (SF Symbols), from the day's rain only (there is no cloud data): nil when no source
+  /// covers it; heavy from 20 mm (the spell words' "Heavy rain"), rain from 50% chance, drizzle from 30% (a spell's
+  /// threshold), else a neutral dry symbol that claims no sunshine.
+  public func daySymbol(_ i: Int) -> String? {
+    let x = days[i]
+    guard x.n > 0, let mm = x.mm, let c = x.chance else { return nil }
+    return c >= 50 ? (mm >= 20 ? "cloud.heavyrain" : "cloud.rain") : c >= 30 ? "cloud.drizzle" : "drop.degreesign.slash"
   }
   /// "Wed: 8.1 mm, 79% chance, 11 of 14 sources agree"
   public func dayReadout(_ i: Int) -> String {

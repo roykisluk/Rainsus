@@ -49,6 +49,7 @@ struct EntryView: View {
   var body: some View {
     switch family {
     case .systemMedium: MediumWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date)
+    case .systemLarge: LargeWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date)
     case .accessoryRectangular: LockWidget(summary: e.summary, fetched: e.fetched)
     default: SmallWidget(place: e.place, summary: e.summary, fetched: e.fetched, now: e.date)
     }
@@ -64,6 +65,6 @@ struct EntryView: View {
     }
     .configurationDisplayName("Rainsus")
     .description("Will it rain, and do the models agree?")
-    .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
   }
 }

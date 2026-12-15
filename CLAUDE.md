@@ -263,4 +263,22 @@ in short below). Later tasks add their commands here.
   the request budget (a phone with widgets can make 8 requests per source, per place, per hour, where the design says
   4: a cache shared by app and widget, a 30-minute wait, or accept it); and the hook, which stays uninstalled while
   three lines of this file trip the full check (the private allow-list was not changed).
-
+- **2026-12-15 — the first sitting, and the person's decisions.** The iPhone (iOS 27.2.1) was paired already; the
+  Developer Mode switch appeared only after an install attempt was refused ("developer mode is not enabled"), then the
+  current `main` (not the probe) was built naming the phone and installed: the device was registered with no click.
+  A build or install fails while the phone is locked ("needs to be unlocked", error 10003): Auto-Lock Never for a
+  sitting. In `devicectl list devices --json-output` the phone's `hardwareProperties.reality` is null, so Task 4 Step
+  2's filter found nothing; select by `deviceType == "iPhone"`, not simulated, paired. The person: "it works", the
+  checks of Tasks 4 and 10 left to normal use (they will say what fails). Decided: **no credit line on any widget**;
+  **separate caches stay** (up to 8 requests per source per place per hour for a phone with widgets; a shared cache
+  needs an App Group and gains about 1.5 s at the app's opening); the app fetches only when opened, the widget
+  about hourly in the background.
+- **2026-12-15 — the large widget (asked for by the person, after another app's 7-day widget).** Place and time, the
+  current temperature, the medium widget's headline, then 7 day columns: initial, a rain symbol, high and low with a
+  bar on the week's range, the day's chance with a drop filled (agree) or outlined (split). *Symptom avoided:* the
+  days' high and low from `Summary.temp` would leave days 6 and 7 partial or empty. *Cause:* `temp` stops at stamp
+  120. *Fix:* `high`/`low` come from all 169 stamps in `Summary.init`, each stamp on its own date (temperature is a
+  point). Today's high and low cover only the hours ahead. No cloud data, so a dry day shows a crossed-out drop, not
+  a sun; heavy rain needs ≥ 50% chance and ≥ 20 mm. *Found working:* on the iOS 27.2 simulator the large size is
+  page 3 of the gallery's size pager (two `swipeLeft`s); XCUITest reaches Edit → Customize → Default/Dark/Clear/
+  Tinted on Springboard; `simctl io screenshot` needs the simulator booted (xcodebuild shuts down one it booted).

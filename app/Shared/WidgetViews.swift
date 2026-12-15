@@ -113,6 +113,83 @@ struct MediumWidget: View {
   }
 }
 
+/// The large size: the place, the temperature now and the headline, then a column a day: the weekday's initial, a
+/// symbol from the day's rain, the high and the low with a bar between them on the week's range, and the chance, its
+/// drop filled where the sources agree and outlined where they split.
+struct LargeWidget: View {
+  let place: Place
+  let summary: Summary?
+  let fetched: Date?
+  let now: Date
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      TopRow(place: place, fetched: fetched, now: now)
+      if let summary {
+        Text(degrees(summary.temp[0])).font(.system(size: 44, weight: .semibold)).lineLimit(1)
+        Text(summary.headline.joined(separator: " ")).font(.subheadline.weight(.semibold)).lineLimit(2)
+        Spacer(minLength: 6)
+        WeekColumns(summary: summary)
+      } else {
+        NoForecast(fetched: fetched)
+        Spacer(minLength: 0)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+/// "17°", "0°" for a -0.4, "–" for nil
+func degrees(_ x: Double?) -> String {
+  guard let x else { return "\u{2013}" }
+  let s = fixed(x)
+  return (s == "-0" ? "0" : s) + "°"
+}
+
+struct WeekColumns: View {
+  let summary: Summary
+  var body: some View {
+    let top = summary.high.compactMap { $0 }.max() ?? 0, bottom = summary.low.compactMap { $0 }.min() ?? 0
+    HStack(spacing: 0) {
+      ForEach(summary.days.indices, id: \.self) { i in
+        let day = summary.days[i], hi = summary.high[i], lo = summary.low[i]
+        VStack(spacing: 3) {
+          Text(summary.dayInitial(i)).fontWeight(.semibold).foregroundStyle(.secondary)
+          Group {
+            if let name = summary.daySymbol(i) {
+              Image(systemName: name).foregroundStyle(name.hasPrefix("cloud") ? AnyShapeStyle(Theme.rain) : AnyShapeStyle(.secondary))
+            } else { Text("\u{2013}").foregroundStyle(.secondary) }
+          }
+          .font(.body).frame(height: 24)
+          GeometryReader { g in
+            let label: CGFloat = 16, room = max(0, g.size.height - 2 * label - 4)
+            let span = max(top - bottom, 1), y = { (t: Double) in room * CGFloat((top - t) / span) }
+            VStack(spacing: 2) {
+              if let hi, let lo {
+                Text(degrees(hi)).frame(height: label)
+                Capsule().fill(.secondary).frame(width: 5, height: max(5, y(lo) - y(hi)))
+                Text(degrees(lo)).frame(height: label).foregroundStyle(.secondary)
+              } else {
+                Text("\u{2013}").foregroundStyle(.secondary)
+              }
+            }
+            .frame(maxWidth: .infinity)
+            .offset(y: hi.map(y) ?? room / 2)
+          }
+          Rectangle().fill(.separator).frame(height: 1).padding(.horizontal, 4)
+          HStack(spacing: 1) {
+            if day.n > 0 { Image(systemName: day.agree ? "drop.fill" : "drop").font(.system(size: 8)).foregroundStyle(Theme.rain) }
+            Text(summary.dayColumn(i).chance)
+          }
+        }
+        .font(.caption)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity)
+      }
+    }
+  }
+}
+
 /// The lock screen's: the headline (two lines if need be), the spell and the heaviest day; no colours.
 struct LockWidget: View {
   let summary: Summary?
@@ -138,8 +215,8 @@ struct LockWidget: View {
   }
 }
 
-/// The widget's views drawn inside the app, under the launch argument -widgets (Debug only): the three sizes on the
-/// sample, then the view without a forecast.
+/// The widget's views drawn inside the app, under the launch argument -widgets (Debug only): the four sizes on the
+/// sample (the large first, so a screenshot holds it whole), then the view without a forecast.
 struct WidgetGallery: View {
   let summary = Summary(.sample)
   let fetched = Forecast.sample.fetched
@@ -148,6 +225,7 @@ struct WidgetGallery: View {
   var body: some View {
     ScrollView {
       VStack(spacing: 16) {
+        frame(338, 354) { LargeWidget(place: place, summary: summary, fetched: fetched, now: fetched) }
         frame(158, 158) { SmallWidget(place: place, summary: summary, fetched: fetched, now: fetched) }
         frame(338, 158) { MediumWidget(place: place, summary: summary, fetched: fetched, now: fetched) }
         frame(160, 72, padding: 0) { LockWidget(summary: summary, fetched: fetched) }

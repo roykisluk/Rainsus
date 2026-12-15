@@ -117,4 +117,33 @@ final class ForecastTests: XCTestCase {
     let none = entries(nil, now: now)
     XCTAssertEqual(none.count, 1); XCTAssertEqual(none[0].date, now); XCTAssertNil(none[0].summary)
   }
+
+  /// The large widget's days: high and low over the stamps of each date, all 169 (not the hourly side's 120), a symbol
+  /// from the day's rain, and the weekday's initial.
+  func testLargeWidgetDays() {
+    let t0 = Int(jerusalem.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 18))!.timeIntervalSince1970)
+    let time = (0...168).map { t0 + 3600 * $0 }, keys = time.map(localKey)
+    func stamps(_ day: Int) -> [Int] { keys.indices.filter { keys[$0].hasPrefix("2026-12-\(day)") } }
+    var temp = Array(repeating: [Double?](repeating: nil, count: 169), count: 14)
+    for i in 0...168 { temp[0][i] = Double(i); temp[1][i] = Double(i) + 2 }   // mean = i + 1
+    for i in stamps(15) { temp[0][i] = nil; temp[1][i] = nil }                 // no source on the 15th
+    var rain = Array(repeating: [Double?](repeating: 0, count: 169), count: 14)
+    for r in 0..<14 { for i in stamps(16) { rain[r][i + 1] = 1 }; for i in stamps(17) { rain[r][i + 1] = 0.1 } }
+    for r in 0..<5 { rain[r][stamps(18)[0] + 1] = 1 }                          // 5 of 14 sources: 36%
+    for r in 0..<14 { for i in stamps(20) { rain[r][i + 1] = nil } }           // no source covers the 20th
+    let f = Forecast(time: time, keys: keys, rain: rain, temp: temp, wind: rain, gusts: rain, hasIMS: true,
+                     fetched: Date(timeIntervalSince1970: TimeInterval(t0)))
+    let s = Summary(f)
+    XCTAssertEqual(s.days.map(\.date), (14...20).map { "2026-12-\($0)" })
+    XCTAssertEqual(s.high, [6, nil, 54, 78, 102, 126, 150])   // the 14th: 18:00 to 23:00 only; the 20th: past stamp 120
+    XCTAssertEqual(s.low, [1, nil, 31, 55, 79, 103, 127])
+    XCTAssertEqual(s.days.indices.map { s.daySymbol($0) },
+                   ["drop.degreesign.slash", "drop.degreesign.slash", "cloud.heavyrain", "cloud.rain", "cloud.drizzle",
+                    "drop.degreesign.slash", nil])
+    XCTAssertEqual(s.days.indices.map { s.dayInitial($0) }, ["M", "T", "W", "T", "F", "S", "S"])
+
+    let sample = Summary(Forecast.sample)
+    XCTAssertEqual(sample.high.count, 7); XCTAssertEqual(sample.low.count, 7)
+    for (h, l) in zip(sample.high, sample.low) { XCTAssertGreaterThanOrEqual(h!, l!) }
+  }
 }
