@@ -18,8 +18,9 @@ public enum Diagnostics {
     return URL.applicationSupportDirectory.appending(path: "\(name)/diagnostics.log")
   }
 
-  /// First thing at launch. Until then (in tests) nothing is written.
-  public static func start() {
+  /// First thing at launch; again does nothing. Until then (in tests) nothing is written.
+  public static func start() { started }
+  private static let started: Void = {
     open(file)
     let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
     let built = Bundle.main.executableURL.flatMap { try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate }
@@ -37,7 +38,7 @@ public enum Diagnostics {
       _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in note(what) }
     }
     MXMetricManager.shared.add(reports)
-  }
+  }()
 
   /// `note("sync refused", ["status": 401])`, `note("save failed", error: error)`
   public static func note(_ what: StaticString, _ numbers: KeyValuePairs<StaticString, Int> = [:], error: Error? = nil) {
@@ -95,11 +96,12 @@ public enum Diagnostics {
 
   /// The blamed thread as `binary+offset`, for `atos -offset`.
   static func frames(_ json: Data) -> String {
-    let stacks = (try? JSONSerialization.jsonObject(with: json) as? [String: Any])?["callStacks"] as? [[String: Any]] ?? []
+    let root = try? JSONSerialization.jsonObject(with: json) as? [String: Any]
+    let stacks = (root?["callStackTree"] as? [String: Any] ?? root)?["callStacks"] as? [[String: Any]] ?? []
     let stack = stacks.first { $0["threadAttributed"] as? Bool == true } ?? stacks.first
     var next = (stack?["callStackRootFrames"] as? [[String: Any]])?.first, out: [String] = []
     while let f = next, out.count < 120 {
-      out.append("\(f["binaryName"] as? String ?? "?")+\(f["offsetIntoBinaryTextSegment"] as? Int ?? 0)")
+      out.append("\(f["binaryName"] as? String ?? "?")+0x\(String(f["offsetIntoBinaryTextSegment"] as? Int ?? 0, radix: 16))")
       next = (f["subFrames"] as? [[String: Any]])?.first
     }
     return out.joined(separator: " ")

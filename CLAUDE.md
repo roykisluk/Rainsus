@@ -124,7 +124,7 @@ in short below). Later tasks add their commands here.
     --domain-identifier "$B" --source "Library/Application Support/Rainsus/diagnostics.log" --destination /tmp/rainsus.log
   ```
   The widget writes its own: `"$B.widget"` and `Library/Application Support/RainsusWidget/diagnostics.log`. A frame
-  `Rainsus+<n>` of a crash line: `xcrun atos -arch arm64 -o <Rainsus.app.dSYM of that build>/Contents/Resources/DWARF/Rainsus -offset <n>`.
+  `Rainsus+0x…` of a crash line: `xcrun atos -arch arm64 -o <Rainsus.app.dSYM of that build>/Contents/Resources/DWARF/Rainsus -offset 0x…`.
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row

@@ -28,7 +28,7 @@ final class DiagnosticsTests: XCTestCase {
 
   func testCrashFrames() {
     let json = #"{"callStacks":[{"threadAttributed":false,"callStackRootFrames":[{"binaryName":"no"}]},{"threadAttributed":true,"callStackRootFrames":[{"binaryName":"App","offsetIntoBinaryTextSegment":12,"subFrames":[{"binaryName":"UIKit","offsetIntoBinaryTextSegment":34}]}]}]}"#
-    XCTAssertEqual(Diagnostics.frames(Data(json.utf8)), "App+12 UIKit+34")
+    XCTAssertEqual(Diagnostics.frames(Data(json.utf8)), "App+0xc UIKit+0x22")
     XCTAssertEqual(Diagnostics.frames(Data("{}".utf8)), "")
   }
 }
