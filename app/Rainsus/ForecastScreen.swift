@@ -34,6 +34,7 @@ struct ForecastScreen: View {
         about
         Text("Data: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0; averages computed here) and the [Israel Meteorological Service](https://ims.gov.il/) (IMS). The IMS is not a party to this app and bears no responsibility for it or for any use of its data.")
           .font(.caption).foregroundStyle(.secondary)
+        ShareLink("Share the diagnostics log", item: Diagnostics.file).font(.caption)
       }
       .padding()
     }

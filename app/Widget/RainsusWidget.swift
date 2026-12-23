@@ -93,5 +93,6 @@ struct RainsusRainWidget: Widget {
 }
 
 @main struct RainsusBundle: WidgetBundle {
+  init() { Diagnostics.start() }
   var body: some Widget { RainsusWidget(); RainsusRainWidget() }
 }

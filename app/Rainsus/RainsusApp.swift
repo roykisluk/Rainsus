@@ -3,6 +3,7 @@ import RainsusCore
 
 @main struct RainsusApp: App {
   @State private var model = Model()
+  init() { Diagnostics.start() }
   var body: some Scene {
     WindowGroup {
       #if DEBUG
@@ -17,7 +18,8 @@ import RainsusCore
   var screen: some View {
     ForecastScreen(model: model)
       .onOpenURL { url in  // rainsus://place/<id>, from the widget
-        if url.host == "place", let p = Places.find(url.lastPathComponent), p != model.place { model.place = p }
+        guard url.host == "place", let p = Places.find(url.lastPathComponent) else { return Diagnostics.note("link to an unknown place") }
+        if p != model.place { model.place = p }
       }
   }
 }

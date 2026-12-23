@@ -114,6 +114,17 @@ in short below). Later tasks add their commands here.
   <bundle ID>` and `xcrun simctl location <sim> set 29.55,34.95`, so "Nearest to me" finds Eilat.
 - The icon: `swift tools/icon.swift app/Rainsus/Assets.xcassets/AppIcon.appiconset/icon.png` (edit the script, never
   the PNG).
+- **The app's log** (`Diagnostics.swift` in `RainsusCore`; the other apps hold the same file, change them together):
+  launches (version, build date, system), front and background, refused or failed requests with their status, crash and
+  hang reports from the system. At most 256 KB, never uploaded, no place and no error text in it. On the phone: "Share
+  the diagnostics log" at the bottom of the page. From the Mac, run in this repository (phone unlocked, reachable):
+  ```
+  B=$(sed -n 's/^PRODUCT_BUNDLE_IDENTIFIER *= *//p' app/Local.xcconfig)
+  xcrun devicectl device copy from --device "$(cat ~/.config/rainsus/device)" --domain-type appDataContainer \
+    --domain-identifier "$B" --source "Library/Application Support/Rainsus/diagnostics.log" --destination /tmp/rainsus.log
+  ```
+  The widget writes its own: `"$B.widget"` and `Library/Application Support/RainsusWidget/diagnostics.log`. A frame
+  `Rainsus+<n>` of a crash line: `xcrun atos -arch arm64 -o <Rainsus.app.dSYM of that build>/Contents/Resources/DWARF/Rainsus -offset <n>`.
 
 ## Lesson log
 - **2026-11-30 — IMS `created` stamps look a week old, but the numbers are current.** *Symptom:* every hourly/daily row
@@ -324,3 +335,9 @@ in short below). Later tasks add their commands here.
 - **2026-12-15 — the rain widget's hour labels (the person's request: as many as fit).** `HourChart(every:)`: large every
   2 hours (12 labels, apart), medium every 3 (8 labels; in the Chance chart they almost touch). Every hour does not fit:
   24 two-digit labels need about twice the large chart's width. Checked in `testRainWidgets`'s screenshot.
+- **2026-12-23 — the app's log (the person's request: a log in every app, to help fix bugs).** The system's own log is not
+  enough: on iOS `OSLogStore` reads only the running process, so nothing is left after a crash or a relaunch; hence a
+  file. MetricKit gives the crash and hang reports at the next launch, and the log writes them down. `note()` takes only
+  words from the source, whole numbers and an error's domain and code, so a place or an address cannot get in
+  (`testFailuresAreLogged`, `testAnErrorsTextStaysOut`). *Checked:* Swift tests, a run in the simulator. *Not run:* the UI
+  tests (the Xcode MCP server waited for an approval), and no real crash report has been seen in the log yet.

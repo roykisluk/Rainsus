@@ -103,6 +103,20 @@ final class SourceTests: XCTestCase {
   }
 
   /// After a failed fetch, neither source is asked again for 15 minutes; then both are.
+  /// A refused request is in the log with its status, and nothing says which place was asked for.
+  func testFailuresAreLogged() async throws {
+    let log = dir.appendingPathComponent("diagnostics.log")
+    Diagnostics.open(log)
+    defer { Diagnostics.open(nil); Diagnostics.flush() }
+    answer(om: 500, ims: nil)
+    _ = await source.load(place)
+    Diagnostics.flush()
+    let text = try String(contentsOf: log, encoding: .utf8)
+    XCTAssertTrue(text.contains(" open-meteo failed status=500\n"), text)
+    XCTAssertTrue(text.contains(" ims failed error=NSURLErrorDomain:-1009\n"), text)
+    for word in [place.title, "\(place.lat)", "\(place.lon)", "http"] { XCTAssertFalse(text.contains(word), text) }
+  }
+
   func testWaitAfterFailure() async {
     let t0 = Date()
     answer(om: nil, ims: 200)

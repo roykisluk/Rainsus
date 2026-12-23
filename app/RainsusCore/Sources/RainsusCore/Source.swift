@@ -52,34 +52,42 @@ public struct Source: Sendable {
     let omURL = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=\(place.lat)&longitude=\(place.lon)" +
       "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,relative_humidity_2m,uv_index&models=\(models.joined(separator: ","))" +
       "&forecast_hours=169&timeformat=unixtime")!
-    async let omData = get(omURL)
-    async let imsData = get(URL(string: "https://ims.gov.il/he/forecast_data/\(place.id)")!)
+    async let omData = get(omURL, "open-meteo failed")
+    async let imsData = get(URL(string: "https://ims.gov.il/he/forecast_data/\(place.id)")!, "ims failed")
     let (om, ims) = await (omData, imsData)
     try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
     guard let data = om.data, let f = try? Forecast(openMeteo: data, ims: ims.data, fetched: now) else {
+      if om.data != nil { Diagnostics.note("open-meteo answer not understood") }
       let why = om.offline ? "No connection." : "Open-Meteo error: no data."
       if (try? Data(why.utf8).write(to: failedFile)) != nil { try? fm.setAttributes([.modificationDate: now], ofItemAtPath: failedFile.path) }
       return old
     }
     try? fm.removeItem(at: failedFile)
+    Diagnostics.note("forecast fetched", ["ims": ims.data == nil ? 0 : 1])
 
     // 13 models only rather than a mix of ages: an IMS answer that failed removes the old one
     for (data, file) in [(om.data, omFile), (ims.data, imsFile)] {
       if let data, (try? data.write(to: file, options: .atomic)) != nil {
         try? fm.setAttributes([.modificationDate: now], ofItemAtPath: file.path)
-      } else { try? fm.removeItem(at: file) }
+      } else {
+        if data != nil { Diagnostics.note("forecast not saved") }
+        try? fm.removeItem(at: file)
+      }
     }
     return f
   }
 
   /// The body of a 200 answer, else nil; offline when the request failed for want of a connection.
-  func get(_ url: URL) async -> (data: Data?, offline: Bool) {
+  func get(_ url: URL, _ failed: StaticString) async -> (data: Data?, offline: Bool) {
     do {
       let (data, response) = try await session.data(for: URLRequest(url: url, timeoutInterval: 15))
-      return ((response as? HTTPURLResponse)?.statusCode == 200 ? data : nil, false)
+      let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+      if status != 200 { Diagnostics.note(failed, ["status": status]) }
+      return (status == 200 ? data : nil, false)
     } catch let e as URLError {
+      Diagnostics.note(failed, error: e)
       return (nil, [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff,
                     .cannotFindHost, .dnsLookupFailed].contains(e.code))
-    } catch { return (nil, false) }
+    } catch { Diagnostics.note(failed, error: error); return (nil, false) }
   }
 }
