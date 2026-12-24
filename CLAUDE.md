@@ -339,5 +339,5 @@ in short below). Later tasks add their commands here.
   enough: on iOS `OSLogStore` reads only the running process, so nothing is left after a crash or a relaunch; hence a
   file. MetricKit gives the crash and hang reports at the next launch, and the log writes them down. `note()` takes only
   words from the source, whole numbers and an error's domain and code, so a place or an address cannot get in
-  (`testFailuresAreLogged`, `testAnErrorsTextStaysOut`). *Checked:* Swift tests, a run in the simulator. *Not run:* the UI
-  tests (the Xcode MCP server waited for an approval), and no real crash report has been seen in the log yet.
+  (`testFailuresAreLogged`, `testAnErrorsTextStaysOut`). *Checked:* Swift tests, a run in the simulator, the
+  11 UI tests (2026-12-24), the widget's log read back from the phone. No real crash report has been seen in the log yet.
