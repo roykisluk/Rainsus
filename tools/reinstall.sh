@@ -86,7 +86,11 @@ fi
 # the earlier of the two expiries
 a=$(profile "$APP/embedded.mobileprovision" ExpirationDate) w=$(profile "$WIDGET/embedded.mobileprovision" ExpirationDate)
 expiry=$([ "$(secs "$a")" -le "$(secs "$w")" ] && echo "$a" || echo "$w")
-xcrun devicectl device install app --device "$DEVICE" "$APP" >> "$STATE/build.log" 2>&1 \
-  || fail "Installing failed: unlock the iPhone"
+# On weak Wi-Fi most tries fail at once and a later one goes through, so try up to 6 times.
+for try in 1 2 3 4 5 6; do
+  xcrun devicectl device install app --device "$DEVICE" "$APP" --timeout 120 >> "$STATE/build.log" 2>&1 && break
+  [ $try = 6 ] && fail "Installing failed 6 times: move the iPhone closer to the router (see ~/.local/state/rainsus/build.log)"
+  sleep 5
+done
 echo "$expiry" > "$STATE/expiry"
 log "installed main $(git -C "$SRC" rev-parse --short HEAD); the app now runs until $expiry"

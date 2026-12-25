@@ -341,3 +341,5 @@ in short below). Later tasks add their commands here.
   words from the source, whole numbers and an error's domain and code, so a place or an address cannot get in
   (`testFailuresAreLogged`, `testAnErrorsTextStaysOut`). *Checked:* Swift tests, a run in the simulator, the
   11 UI tests (2026-12-24), the widget's log read back from the phone. No real crash report has been seen in the log yet.
+- 2026-12-25. `tools/reinstall.sh` said "Installing failed: unlock …" for any install error; the real cause was lost connections on
+  weak Wi-Fi. It now tries up to 6 times and says so. A locked device takes an install (measured with Margin on the iPad).
