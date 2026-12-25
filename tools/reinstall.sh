@@ -61,8 +61,12 @@ left() { echo $(( $(secs "$(profile "$APP/embedded.mobileprovision" ExpirationDa
 widget_left() { echo $(( $(secs "$(profile "$WIDGET/embedded.mobileprovision" ExpirationDate)") - $(date +%s) )); }
 
 DEVICE=$(cat "$CONF/device" 2>/dev/null) || fail "No iPhone set: put its UDID in ~/.config/rainsus/device"
-xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -qwE "connected|available" \
-  || fail "The iPhone was not reachable: plug in the cable, or join a network where the Mac can see it"
+# The Mac can miss a device for a few seconds, so look up to 5 times.
+for try in 1 2 3 4 5; do
+  xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -qwE "connected|available" && break
+  [ $try = 5 ] && fail "The iPhone was not reachable: plug in the cable, or join a network where the Mac can see it"
+  sleep 5
+done
 
 # Build main as pushed, never half-done work in the repository's own folder.
 git -C "$SRC" fetch -q origin && git -C "$SRC" checkout -q --detach origin/main || fail "Could not fetch main from GitHub"
