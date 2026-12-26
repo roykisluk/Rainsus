@@ -343,3 +343,8 @@ in short below). Later tasks add their commands here.
   11 UI tests (2026-12-24), the widget's log read back from the phone. No real crash report has been seen in the log yet.
 - 2026-12-25. `tools/reinstall.sh` said "Installing failed: unlock …" for any install error; the real cause was lost connections on
   weak Wi-Fi. It now tries up to 6 times and says so. A locked device takes an install (measured with Margin on the iPad).
+- 2026-12-26. The same fault as Margin's installer had, fixed here before it struck. `tools/reinstall.sh` deleted the working profiles before it had
+  new ones, so one failed renewal left every later build with none; and with no device registered at Apple ("Your team has no devices")
+  the first build, for `generic/platform=iOS`, failed before the one that registers the device again. Now a build that names the device
+  follows a failed one, and the old profiles are put aside and go back when no new ones can be made. Tried with stand-ins for
+  Apple's tools in a made-up home (renewal with and without a registration, signed out, no profile at all), not yet with Apple.
