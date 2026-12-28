@@ -12,6 +12,9 @@ CONF=~/.config/rainsus STATE=~/.local/state/rainsus
 SRC=$STATE/src/Rainsus
 APP=$SRC/app/build.noindex/Build/Products/Release-iphoneos/Rainsus.app
 WIDGET=$APP/PlugIns/RainsusWidget.appex
+# Optional: a script that makes a device visible over Tailscale while this one runs (Xcode finds devices only on its own network;
+# how: https://dev.to/kvnpt/how-to-remotely-iterate-deploy-your-sideloaded-ios-apps-over-tailnet-jak). Without it, nothing changes.
+BRIDGE=~/.local/state/device-bridge/bridge.py
 PLIST=~/Library/LaunchAgents/app.rainsus.reinstall.plist
 mkdir -p "$CONF" "$STATE/src"
 
@@ -63,6 +66,7 @@ left() { echo $(( $(secs "$(profile "$APP/embedded.mobileprovision" ExpirationDa
 widget_left() { echo $(( $(secs "$(profile "$WIDGET/embedded.mobileprovision" ExpirationDate)") - $(date +%s) )); }
 
 DEVICE=$(cat "$CONF/device" 2>/dev/null) || fail "No iPhone set: put its UDID in ~/.config/rainsus/device"
+[ ! -f "$BRIDGE" ] || /usr/bin/python3 "$BRIDGE" start "$DEVICE" $$ >> "$STATE/build.log" 2>&1
 # The Mac can miss a device for a few seconds, so look up to 5 times.
 for try in 1 2 3 4 5; do
   xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -qwE "connected|available" && break

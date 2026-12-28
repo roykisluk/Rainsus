@@ -223,3 +223,7 @@ The rules, and the lessons that apply every time, are in `CLAUDE.md`. Newest at 
   the first build, for `generic/platform=iOS`, failed before the one that registers the device again. Now a build that names the device
   follows a failed one, and the old profiles are put aside and go back when no new ones can be made. Tried with stand-ins for
   Apple's tools in a made-up home (renewal with and without a registration, signed out, no profile at all), not yet with Apple.
+- 2026-12-28. `tools/reinstall.sh` can reach the iPhone over Tailscale: if a bridge script is at `~/.local/state/device-bridge/bridge.py`, it
+  announces the phone on the Mac's own address and relays to it while the job runs. Tried through launchd with the phone unplugged and
+  `unavailable`: installed on the first try. The phone must be awake, on some Wi-Fi, with Tailscale on. The bridge is not in this repository;
+  without it the job works as before.
