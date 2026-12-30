@@ -42,6 +42,21 @@ PLISTEOF
   exit
 fi
 
+# While the Mac is locked, macOS does not let Xcode read its login from the keychain: it says "No Accounts", and can make no new profile.
+locked() { /usr/sbin/ioreg -n Root -d1 -a | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>'; }
+# The work is done by a second copy of this script. When that one ends with 75 (no new profile, as the Mac is locked), this one waits for
+# the Mac to be unlocked and starts it again; meanwhile nothing holds the bridge, which other apps' jobs use too.
+if [ "${1:-}" != --once ]; then
+  "$0" --once; code=$?
+  [ $code = 75 ] || exit $code
+  for _ in $(seq 540); do   # 9 hours: then the next run is near
+    locked || exec "$0" --once
+    sleep 60
+  done
+  exit 1
+fi
+
+LOCKED="The Mac is locked, so Xcode cannot make new profiles: unlock it, and they are made"
 log() { echo "$(date '+%F %T') $*" >> "$STATE/reinstall.log"; }
 secs() { TZ=UTC date -j -f %Y-%m-%dT%H:%M:%SZ "$1" +%s; }   # a profile's ExpirationDate
 days_left() { local e; e=$(cat "$STATE/expiry" 2>/dev/null) && echo $(( ($(secs "$e") - $(date +%s)) / 86400 )) || echo 0; }
@@ -53,6 +68,10 @@ fail() {
   fi
   exit 1
 }
+wait_for_unlock() { (fail "$LOCKED"); exit 75; }
+# a build that failed: because of the lock, or for a reason of its own?
+no_login() { locked && tail -n 300 "$STATE/build.log" | grep -q "No Accounts"; }
+fail_build() { no_login && wait_for_unlock; fail "$1"; }
 # profile FILE KEY: a key of the provisioning profile inside the app or the widget
 profile() { security cms -D -i "$1" 2>/dev/null | plutil -extract "$2" raw - 2>/dev/null; }
 build() {   # build DESTINATION; always lets Xcode make profiles and register the phone
@@ -78,25 +97,29 @@ done
 git -C "$SRC" fetch -q origin && git -C "$SRC" checkout -q --detach origin/main || fail "Could not fetch main from GitHub"
 cp "$CONF/Local.xcconfig" "$SRC/app/" || fail "Local.xcconfig is missing: run tools/reinstall.sh --install"
 
-build_any || fail "The build failed (see ~/.local/state/rainsus/build.log)"
+build_any || fail_build "The build failed (see ~/.local/state/rainsus/build.log)"
 # On a free account a device's registration lapses after 7 days too: if the app's profile does not name the phone,
 # build naming it, which registers it again.
 if ! security cms -D -i "$APP/embedded.mobileprovision" 2>/dev/null | plutil -extract ProvisionedDevices xml1 -o - - | grep -q "$DEVICE"; then
   log "the app's profile does not name the phone: building for it"
-  build "id=$DEVICE" || fail "The build failed (see ~/.local/state/rainsus/build.log)"
+  build "id=$DEVICE" || fail_build "The build failed (see ~/.local/state/rainsus/build.log)"
 fi
 # Xcode may reuse profiles made days ago: if either has under 6 days left, put both aside and build again. When no new ones can be
-# made (Xcode is signed out, say), the old ones go back, and new work is still installed with them.
+# made (Xcode is signed out, say), the old ones go back, and new work is still installed with them. The same while the Mac is locked.
 STALE=
 if [ "$(left)" -lt $((6 * 86400)) ] || [ "$(widget_left)" -lt $((6 * 86400)) ]; then
+  STALE=1; locked && STALE=locked
+fi
+if [ "$STALE" = 1 ]; then
   log "a profile has under 6 days left: making new ones"
   profiles=~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
   mkdir -p "$STATE/old"
   for f in "$APP" "$WIDGET"; do
     mv "$profiles/$(profile "$f/embedded.mobileprovision" UUID).mobileprovision" "$STATE/old/"
   done
-  if ! build_any; then
-    STALE=1
+  if build_any; then STALE=
+  else
+    no_login && STALE=locked
     mv "$STATE"/old/*.mobileprovision "$profiles/"
     build_any || fail "The build failed (see ~/.local/state/rainsus/build.log)"
   fi
@@ -113,4 +136,5 @@ for try in 1 2 3 4 5 6; do
 done
 echo "$expiry" > "$STATE/expiry"
 log "installed main $(git -C "$SRC" rev-parse --short HEAD); the app now runs until $expiry"
+[ "$STALE" != locked ] || wait_for_unlock
 [ -z "$STALE" ] || fail "No new profile: is Xcode signed in? (see ~/.local/state/rainsus/build.log)"

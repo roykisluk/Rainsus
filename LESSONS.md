@@ -227,3 +227,9 @@ The rules, and the lessons that apply every time, are in `CLAUDE.md`. Newest at 
   announces the phone on the Mac's own address and relays to it while the job runs. Tried through launchd with the phone unplugged and
   `unavailable`: installed on the first try. The phone must be awake, on some Wi-Fi, with Tailscale on. The bridge is not in this repository;
   without it the job works as before.
+- 2026-12-30. Symptom: `tools/reinstall.sh` says "No new profile: is Xcode signed in?" and xcodebuild "No Accounts", while Xcode still has the account. Root
+  cause: the Mac was locked, and macOS then refuses to read the login from the keychain (-25308). Fix: the script asks whether the Mac is
+  locked. If so it still installs new work with the old profiles, then waits up to 9 hours for the unlock and starts again: with two runs
+  a day, skipping would have missed both on a day away. The waiting is done by a process of its own, since the Tailscale bridge is kept as long
+  as the process that asked for it lives, and other apps' jobs need it. Tried with stand-ins for Apple's tools in a made-up home,
+  eight cases; not yet with a real unlock.

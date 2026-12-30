@@ -153,6 +153,7 @@ The short form of `LESSONS.md`. A date finds the full entries there (`grep -n "2
 **The iPhone and the reinstall job**
 - After changing `tools/reinstall.sh` or `Local.xcconfig`, run it with `--install` (12-15). An install that fails is mostly a lost
   connection, not the lock (12-25). Never delete a working profile before there is a new one (12-26).
+  "No Accounts" in its `build.log` means that the Mac is locked, not that Xcode is signed out (12-30).
 
 **Deploying**
 - The deploy token cannot touch DNS: a new custom domain needs its CNAME added by hand (11-30).
